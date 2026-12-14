@@ -296,7 +296,7 @@ let students={},alerts=[],me=null,role=null,cursos={},tareas={},draft=null,cId=n
 const getK=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},setK=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 const ssGet=()=>{try{return JSON.parse(sessionStorage.getItem('lumi-sesion'))||null}catch(e){return null}},ssSet=v=>{try{v?sessionStorage.setItem('lumi-sesion',JSON.stringify(v)):sessionStorage.removeItem('lumi-sesion')}catch(e){}};
 async function api(fn,args={}){
- const r=await fetch(String(CFG.supabaseUrl).replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+CFG.supabaseAnonKey},body:JSON.stringify(args)});
+ const r=await fetch(String(CFG.supabaseUrl).replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json',apikey:CFG.supabaseAnonKey},/^eyJ/.test(CFG.supabaseAnonKey)?{Authorization:'Bearer '+CFG.supabaseAnonKey}:{}),body:JSON.stringify(args)});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
  if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);if(m==='sesion_invalida'&&role)sessionLost();throw Object.assign(new Error(m),{code:m})}
  return j;
