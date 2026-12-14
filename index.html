@@ -540,7 +540,7 @@ function drawDraft(){
  main.querySelectorAll('[name=qa]').forEach(r=>r.onchange=()=>main.querySelectorAll('[id^=qo]').forEach((x,j)=>x.placeholder='Opción '+(j+1)+(String(j)===r.value?' (correcta)':'')));
  $('#mq').onsubmit=e=>{e.preventDefault();const os=[0,1,2,3].map(j=>$('#qo'+j).value.trim());const a=+main.querySelector('[name=qa]:checked').value;if(!os.at(a)){$('#qo'+a).focus();return}const keep=os.map((o,j)=>[o,j]).filter(x=>x[0]);draft.items.push({q:$('#qq').value.trim(),o:keep.map(x=>x[0]),a:keep.findIndex(x=>x[1]===a),h:['Volvé a leer el material.','Buscá la parte que habla de esto.','Descartá las opciones que seguro no son.']});drawDraft()};
 }
-function diagStart(){dq=DIAG.map(c=>{let x;do{x=item(c)}while(x.dev);return x});di=0;dres={};diagQ()}
+function diagStart(){view='diag';dq=DIAG.map(c=>{let x;do{x=item(c)}while(x.dev);return x});di=0;dres={};diagQ()}
 function diagQ(){
  X=dq[di];hint=0;const k=byC[X.sk];
  main.innerHTML=`<h1>Diagnóstico</h1><div class="prog">${dq.map((_,i)=>`<i class="${i<di?'d':''}"></i>`).join('')}</div>
