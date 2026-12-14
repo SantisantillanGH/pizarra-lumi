@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pizarra Lumi</title>
+<meta name="claude:search" content="Pizarra Lumi: app de aprendizaje adaptativo para 4° grado de primaria con Matemática, Prácticas del Lenguaje e Inglés. El alumno hace una evaluación diagnóstica, practica ejercicios que se adaptan a su nivel y consulta a una tutora que da pistas, explicaciones y ejemplos; cada docente tiene sus cursos con un código propio; el alumno entra al curso con el código o el enlace, elige su nombre y usa una clave de 4 números; el docente carga el curso, manda tareas desde un PDF, lee los textos y ve un panel con el avance de cada alumno, un mapa de calor por habilidad y alertas. Diseño colorido, adaptado a computadora y celular.">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf6,#13182b);--ink:light-dark(#1d2340,#eef1ff);--soft:light-dark(#5b6283,#a9b0d4);
+--card:light-dark(#ffffff,#1d2440);--line:light-dark(#e6e2d3,#2f385e);--tint:light-dark(#f4f6ff,#252d4f);
+--sky:#2f6bff;--sun:#ffc531;--coral:#ff5a5f;--ok:#1fae6b;--mat:#2f6bff;--len:#ff5a5f;--ing:#7a4dff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:26px;margin:24px 0 10px}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px}
+input,select,textarea{font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr) 350px;min-height:100vh}
+.app.doc{grid-template-columns:230px minmax(0,1fr)}
+.app.doc aside,.app.doc~.fab{display:none!important}
+nav{background:var(--sky);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.app.doc nav{background:#1d2340}
+.logo{font:800 30px "Baloo 2",sans-serif;margin:0 8px 14px;display:flex;align-items:center;gap:8px}
+.logo b{background:var(--sun);color:#1d2340;border-radius:10px;padding:0 8px}
+nav button{background:transparent;color:#fff;text-align:start;padding:10px 14px;display:flex;align-items:center;gap:10px;font-weight:800}
+nav button.on{background:#fff;color:var(--ink)}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
+.who{margin-top:auto;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;font-size:14px}
+.who strong{display:block;font-size:17px}
+.who button{min-height:36px;padding:2px 0;font-size:14px;text-decoration:underline}
+main{padding:24px clamp(16px,3vw,36px) 110px}
+.hero{background:var(--sun);color:#1d2340;border-radius:24px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.hero p{margin:6px 0 0;font-weight:700}
+.ring{width:100px;height:100px}
+.note{font-size:13px;color:var(--soft);margin:8px 2px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.sk{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;text-align:start;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+.sk:hover{border-color:var(--c)}
+.code{font-size:13px;font-weight:800;color:var(--c)}
+.t{font-weight:800;line-height:1.25}
+.pre{font-size:13px;color:var(--soft)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+.lock{opacity:.55}
+.state{font-size:13px;font-weight:800}
+.ex{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;margin-top:14px}
+.kind{display:inline-block;background:var(--c);color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:800}
+.ex h3{font-size:25px;margin:12px 0}
+.text{background:var(--tint);border-radius:14px;padding:14px 16px;margin:10px 0;max-width:70ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.opts button{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:12px;font-weight:800;text-align:start}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.opts button.bad{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 15%,var(--bg))}
+textarea{width:100%;min-height:110px;font-family:Nunito,sans-serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{background:var(--c,var(--sky));color:#fff;padding:8px 20px;font-weight:800}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);padding:8px 18px;font-weight:800}
+.fb{margin-top:12px;font-weight:800;min-height:1.5em}
+.prog{display:flex;gap:6px;margin:10px 0}.prog i{flex:1;height:8px;border-radius:9px;background:var(--line)}.prog i.d{background:var(--sky)}
+aside{background:var(--card);border-inline-start:2px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.th{padding:16px;border-bottom:2px solid var(--line);display:flex;gap:12px;align-items:center}
+.av{width:48px;height:48px;flex:none}
+.th h3{font-size:23px}.th p{margin:0;font-size:13px;color:var(--soft)}
+.chat{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 14px;border-radius:16px;font-size:15px;white-space:pre-wrap}
+.m.t{background:var(--tint);align-self:flex-start;border-end-start-radius:4px}
+.m.u{background:var(--sky);color:#fff;align-self:flex-end;border-end-end-radius:4px}
+.m.w{opacity:.6;font-style:italic}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 8px}
+.quick button{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:4px 12px;font-size:14px;font-weight:700;min-height:40px}
+.ask{display:flex;gap:8px;padding:0 16px 16px}.ask input{flex:1}
+.ai{font-size:12px;color:var(--soft);padding:0 16px 6px}
+.close,.fab,.out{display:none}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px}
+.kpi b{font:800 36px "Baloo 2",sans-serif;display:block;line-height:1}
+.kpi span{font-size:14px;color:var(--soft)}
+.heat{overflow-x:auto}
+.heat table{border-collapse:separate;border-spacing:3px;font-size:13px}
+.heat th{font-weight:800;text-align:start;white-space:nowrap;padding:2px 6px}
+.heat thead th{writing-mode:vertical-rl;transform:rotate(180deg);height:70px;font-size:12px;padding:4px 0}
+.heat td{width:30px;height:30px;border-radius:6px;text-align:center;font-weight:800;font-size:11px;color:#1d2340}
+.heat th button{background:none;color:var(--ink);font-weight:800;padding:0;min-height:30px;text-decoration:underline}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px}
+.legend span{display:flex;gap:6px;align-items:center}
+.alert{border-inline-start:6px solid var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--card));border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.st{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.st .n{font-weight:800}
+.st small{display:block;color:var(--soft);font-size:13px}
+.login{max-width:760px;margin:4vh auto;padding:0 16px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.pick button{background:var(--card);border:2px solid var(--line);color:var(--ink);padding:14px;font-weight:800;border-radius:18px}
+.pick button:hover{border-color:var(--sky)}
+@media(max-width:1100px){.app{grid-template-columns:200px minmax(0,1fr)}
+ aside{position:fixed;inset:auto 16px 16px auto;width:min(390px,calc(100vw - 32px));height:min(600px,80vh);border:2px solid var(--line);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:none;z-index:9}
+ aside.open{display:flex}
+ .close{display:block;margin-inline-start:auto;background:transparent;color:var(--ink);font-size:24px;width:44px}
+ .fab{display:flex;align-items:center;position:fixed;right:16px;bottom:16px;background:var(--coral);color:#fff;font-weight:800;padding:10px 18px;border-radius:99px;box-shadow:0 10px 30px rgba(255,90,95,.45);z-index:8}
+ .app.doc{grid-template-columns:200px minmax(0,1fr)}}
+@media(max-width:720px){.st>.row{grid-column:1/-1;justify-content:flex-start!important}.app,.app.doc{grid-template-columns:minmax(0,1fr)}
+ nav{position:fixed;bottom:0;left:0;right:0;flex-direction:row;padding:6px;z-index:7;justify-content:space-around}
+ .logo,.who{display:none}.out{display:flex}
+ nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px}
+ .fab{bottom:84px}
+ aside{inset:0;width:auto;height:auto;border-radius:0;border:0}
+ .hero{grid-template-columns:minmax(0,1fr)}.ring{display:none}
+ .st{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.st .n{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.sk,.opts button{transition:border-color .15s,background .15s}}
+
+body{background-color:var(--bg);background-image:radial-gradient(light-dark(#efe9d4,#232a48) 1.5px,transparent 1.6px);background-size:22px 22px}
+h1{letter-spacing:-.5px}
+.sk,.kpi,.panel,.ex,.st,.pick button{border-width:3px;box-shadow:0 5px 0 var(--line)}
+.sk{border-radius:22px}
+@media(prefers-reduced-motion:no-preference){.sk:hover,.pick button:hover{transform:translateY(-3px) rotate(-.6deg)}.sk,.pick button,.btn{transition:transform .15s,border-color .15s}}
+.btn{border-radius:99px;box-shadow:0 4px 0 rgba(0,0,0,.22);padding:8px 22px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.ghost{border-radius:99px;border-width:3px}
+nav button{border-radius:99px}
+.app.doc nav{background:#12a594}
+.hero{position:relative;overflow:hidden;border:3px solid #1d2340;box-shadow:0 6px 0 #1d2340;border-radius:28px;grid-template-columns:auto minmax(0,1fr) auto}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.35)}
+.hero>*{position:relative;z-index:1}
+.lumi{width:110px;height:110px;flex:none}
+.bubble{background:#fff;color:#1d2340;border-radius:18px;padding:8px 14px;font-weight:800;display:inline-block;margin-bottom:8px;border:2px solid #1d2340}
+.kpi:nth-child(1){background:#fff1c7}.kpi:nth-child(2){background:#d4f5e6}.kpi:nth-child(3){background:#ffe0e1}.kpi:nth-child(4){background:#e9e1ff}
+.kpi{color:#1d2340;border-color:transparent}.kpi span{color:#3b4266}
+.kind{border-radius:99px;transform:rotate(-1.5deg)}
+.ex{border-radius:28px}
+.opts button{border-radius:18px;border-width:3px}
+.chk{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.chk li{display:flex;gap:8px;align-items:center;font-weight:700}
+.chk b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;font-size:14px}
+.tx{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 5px 0 var(--line)}
+.tx blockquote{margin:8px 0;background:var(--tint);border-radius:12px;padding:10px 14px;white-space:pre-wrap}
+.fbk{background:#d4f5e6;color:#1d2340;border-radius:18px;padding:12px 16px;margin-top:14px;font-weight:700}
+.conf{position:fixed;top:-10px;width:10px;height:14px;border-radius:3px;z-index:20;pointer-events:none;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.lumi{width:72px;height:72px}}
+.acc{grid-column:1/-1;font-size:14px;color:var(--soft);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;border-top:2px dashed var(--line);padding-top:8px}
+.acc b{color:var(--ink);letter-spacing:.5px}
+.link{background:none;color:var(--sky);font-weight:800;text-decoration:underline;padding:0 4px;min-height:36px}
+.cf{grid-column:1/-1;background:var(--tint);border-radius:14px;padding:12px 14px}
+.src{display:flex;flex-direction:column;gap:2px;background:var(--card);border:3px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:18px;padding:14px 16px;color:var(--ink);text-decoration:none}
+.src:hover{border-color:var(--sky)}.src span{color:var(--soft);font-size:15px}.src small{color:var(--sky);font-weight:800}
+label{font-weight:800;font-size:15px}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#1f2b6b;--ink:#f4f6ff;--soft:#c5ccf3;--card:#fff;--line:rgba(255,255,255,.2);--tint:rgba(255,255,255,.1)}
+body{background-color:#1f2b6b;background-image:radial-gradient(rgba(255,255,255,.1) 1.5px,transparent 1.6px)}
+.app.doc{background-color:#0b4a45;background-image:radial-gradient(rgba(255,255,255,.08) 1.5px,transparent 1.6px);background-size:22px 22px}
+nav{background:#141c4d}.app.doc nav{background:#073a36}
+nav button.on{color:#1d2340}
+.sk,.ex,.panel,.st,.tx,.src,aside{--ink:#1d2340;--soft:#5b6283;--line:#e3e6f3;--bg:#fff;--tint:#eef2ff;background:#fff;color:#1d2340}
+.sk,.ex,.panel,.st,.tx,.src{border-color:transparent;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.alert{color:#1d2340}
+.text{color:#1d2340}
+.task{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;color:#1d2340;border-radius:22px;padding:14px 18px;margin-bottom:14px;border:4px solid var(--coral);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.task small{display:block;color:var(--coral);font-weight:800}.task b{display:block;font:800 22px "Baloo 2",sans-serif}.task span{font-size:14px;color:#5b6283}
+.chip{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:700}
+.opt{border:2px solid var(--line);border-radius:12px;padding:4px 10px;font-size:14px}.opt.right{border-color:var(--ok);background:#d4f5e6;font-weight:800}
+.sm{display:none}
+@media(max-width:720px){.lg{display:none}.sm{display:inline}}
+.app.doc.gate{background-color:#1f2b6b;background-image:radial-gradient(rgba(255,255,255,.1) 1.5px,transparent 1.6px)}.app.doc.gate nav{background:#141c4d}
+input,select,textarea{background:#fff;color:#1d2340}
+.share small{display:block;font-size:13px;opacity:.85}.share .code{font:800 30px 'Baloo 2',sans-serif;letter-spacing:3px;color:var(--sun)}
+.pinbox{width:180px;font:800 28px Nunito,sans-serif;letter-spacing:14px;text-align:center}
+.share{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.1);border-radius:16px;padding:10px 14px;margin-bottom:12px}
+.share code{font-size:14px;overflow-wrap:anywhere;flex:1;min-width:200px}
+.pick button{font-size:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2340;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw}
+button:disabled{opacity:.6;cursor:wait}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<nav id="nav"></nav>
+<main id="main"><p>Cargando…</p></main>
+<aside id="tutor">
+ <div class="th">
+  <svg class="av" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#ffc531"/><circle cx="17" cy="21" r="4" fill="#1d2340"/><circle cx="31" cy="21" r="4" fill="#1d2340"/><path d="M15 31q9 8 18 0" stroke="#1d2340" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="10" cy="29" r="3" fill="#ff8a8d" opacity=".7"/><circle cx="38" cy="29" r="3" fill="#ff8a8d" opacity=".7"/></svg>
+  <div><h3>Lumi, tu tutora</h3><p>Pistas, explicaciones y ejemplos paso a paso</p></div>
+  <button class="close" id="close" aria-label="Cerrar tutor">×</button>
+ </div>
+ <div class="chat" id="chat"></div>
+ <div class="quick" id="quick"></div>
+ <div class="ai" id="aiState">Lumi te guía paso a paso. Funciona sin internet extra ni cuentas.</div>
+ <form class="ask" id="ask"><input id="q" placeholder="Escribile tu duda a Lumi…" autocomplete="off" maxlength="300"><button class="btn">Enviar</button></form>
+</aside>
+</div>
+<button class="fab" id="fab">Preguntarle a Lumi</button>
+<script>
+{
+/* ---------- Currículo: habilidades con requisitos previos ---------- */
+const SUB={mat:{n:'Matemática',c:'var(--mat)',h:'#9fc0ff'},len:{n:'Prácticas del Lenguaje',c:'var(--len)',h:'#ffb0b2'},ing:{n:'Inglés',c:'var(--ing)',h:'#c8b4ff'}};
+const SK=[
+ ['mat','MAT-01','Leer y escribir números hasta 100.000',[]],
+ ['mat','MAT-02','Valor posicional',['MAT-01']],
+ ['mat','MAT-03','Sumas y restas',['MAT-02']],
+ ['mat','MAT-04','Multiplicación por una cifra',['MAT-03']],
+ ['mat','MAT-05','División con divisor de una cifra',['MAT-04']],
+ ['mat','MAT-06','Múltiplos y divisores',['MAT-04']],
+ ['mat','MAT-07','Fracciones de uso frecuente',['MAT-05']],
+ ['mat','MAT-08','Decimales con dinero',['MAT-07']],
+ ['mat','MAT-09','Figuras geométricas',[]],
+ ['mat','MAT-10','Medidas de tiempo, longitud y peso',['MAT-03']],
+ ['len','LEN-01','Leer con fluidez y localizar datos',[]],
+ ['len','LEN-02','Cuentos: personajes, conflicto y desenlace',['LEN-01']],
+ ['len','LEN-03','Mitos y leyendas',['LEN-02']],
+ ['len','LEN-04','Textos informativos: tema central',['LEN-01']],
+ ['len','LEN-05','Inferir lo que no está escrito',['LEN-02']],
+ ['len','LEN-06','Escribir una narración',['LEN-02']],
+ ['len','LEN-07','Sustantivo, adjetivo y verbo',[]],
+ ['len','LEN-08','Ortografía básica',['LEN-07']],
+ ['len','LEN-09','Puntuación y diálogo',['LEN-06']],
+ ['ing','ING-01','Greetings and introductions',[]],
+ ['ing','ING-02','Numbers and colours',[]],
+ ['ing','ING-03','Family and school',['ING-01']],
+ ['ing','ING-04','Verb to be',['ING-01']],
+ ['ing','ING-05','Have got',['ING-04']],
+ ['ing','ING-06','Can / can\'t',['ING-04']],
+ ['ing','ING-07','Daily routines and time',['ING-04','ING-02']],
+ ['ing','ING-08','Reading short texts',['ING-03']]].map(([s,c,n,p])=>({s,c,n,p}));
+const byC=Object.fromEntries(SK.map(k=>[k.c,k]));
+
+/* ---------- Banco de ejercicios ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const fmt=n=>n.toLocaleString('es-AR');
+function mc(q,right,wrong,h,extra){const o=mix([right,...wrong.filter((w,i,a)=>w!==right&&a.indexOf(w)===i).slice(0,3)]);return {q,o:o.map(String),a:o.indexOf(right),h,...extra}}
+const near=n=>[n+1,n-1,n+10,n-10,n+100].filter(x=>x>0);
+const UN=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve'];
+const GEN={
+ 'MAT-01':()=>{const m=R(11,98),c=R(1,9)*100;const n=m*1000+c;return mc(`¿Cuál es el número "${fmt(m)} mil ${c}"?`,fmt(n),[fmt(m*100+c),fmt(m*1000+c*10),fmt(m*10000+c)],['Mirá la palabra "mil": todo lo que está antes son miles.','Después de los miles vienen 3 cifras: centenas, decenas y unidades.','Completá con ceros los lugares vacíos.'])},
+ 'MAT-02':()=>{const n=R(10000,99999),d=String(n);const pos=R(0,2),names=['decena de mil','unidad de mil','centena'];return mc(`En el número ${fmt(n)}, ¿qué cifra está en el lugar de la ${names[pos]}?`,d[pos],[d[(pos+1)%5],d[(pos+3)%5],d[4],String((+d[pos]+1)%10)],['Contá los lugares desde la derecha: unidad, decena, centena, unidad de mil, decena de mil.','La cifra de más a la izquierda es la decena de mil.','Señalá con el dedo cada lugar.'])},
+ 'MAT-03':()=>{const a=R(1200,4800),b=R(600,2900);return Math.random()<.5?mc(`En una biblioteca hay ${fmt(a)} libros y llegan ${fmt(b)} más. ¿Cuántos libros hay ahora?`,fmt(a+b),near(a+b).map(fmt),['¿Se juntan o se sacan cantidades?','Podés sumar primero los miles y después el resto.','Revisá si "te llevaste" alguna decena o centena.']):{q:`Un club tenía ${fmt(a+b)} socios y se fueron ${fmt(b)}. ¿Cuántos socios quedan? Explicá cómo lo pensaste.`,dev:1,ans:a,h:['Si se fueron, ¿la cantidad aumenta o disminuye?','Podés restar por partes: primero los miles, después lo demás.','Comprobá sumando: tu resultado + los que se fueron tiene que dar el total.']}},
+ 'MAT-04':()=>{const a=R(12,95),b=R(3,9);return mc(`Una caja trae ${a} lápices. ¿Cuántos lápices hay en ${b} cajas?`,a*b,[a+b,a*b+b,a*b-a,a*(b-1)],[`Es como sumar ${a} muchas veces: ¿cuántas?`,`Separá ${a} en ${Math.floor(a/10)*10} + ${a%10} y multiplicá cada parte por ${b}.`,'Sumá los dos resultados parciales.'])},
+ 'MAT-05':()=>{const b=R(3,9),c=R(12,48);return mc(`Hay ${b*c} figuritas para repartir en partes iguales entre ${b} amigos. ¿Cuántas recibe cada uno?`,c,[c+1,c-1,c+b,b*c-b],['Repartir en partes iguales es dividir.',`Buscá qué número multiplicado por ${b} da ${b*c}.`,'Podés partir el número en dos partes más fáciles de dividir.'])},
+ 'MAT-06':()=>{const b=R(3,9),k=R(4,11);return mc(`¿Cuál de estos números es múltiplo de ${b}?`,b*k,[b*k+1,b*k-1,b*k+2,b*(k+1)+1],[`Un múltiplo de ${b} está en la tabla del ${b}.`,`Recitá la tabla del ${b} hasta pasarte del número.`,'Si al dividir sobra algo, no es múltiplo.'])},
+ 'MAT-07':()=>{const f=[[2,'la mitad'],[4,'un cuarto'],[3,'un tercio']][R(0,2)],n=f[0]*R(3,15);return mc(`¿Cuánto es ${f[1]} de ${n} caramelos?`,n/f[0],[n/f[0]+1,n*f[0],n-f[0],n/f[0]+f[0]],[`${f[1]} significa partir en ${f[0]} partes iguales.`,`Dividí ${n} por ${f[0]}.`,'Comprobá: si sumás las partes, ¿te da el total?'])},
+ 'MAT-08':()=>{const a=R(2,9)*100+50,b=R(1,6)*100+25;const s=(a+b)/100;const m=v=>'$ '+v.toFixed(2).replace('.',',');return mc(`Un alfajor cuesta ${m(a/100)} y un jugo ${m(b/100)}. ¿Cuánto se paga en total?`,m(s),[m(s+1),m(s-0.1),m(s+0.5)],['Sumá primero los pesos enteros.','Después sumá los centavos. 100 centavos son 1 peso.','Juntá los dos resultados.'])},
+ 'MAT-10':()=>{const h=R(2,5);return mc(`Una película dura ${h} horas. ¿Cuántos minutos son?`,h*60,[h*100,h*30,h*60+30,h*24],['¿Cuántos minutos tiene una hora?','Multiplicá las horas por 60.','Podés sumar 60 varias veces.'])}};
+const BANK={
+ 'MAT-09':[{q:'¿Qué figura tiene 4 lados iguales y 4 ángulos rectos?',o:['Rectángulo','Cuadrado','Rombo','Trapecio'],a:1,h:['Pensá en las dos condiciones: lados iguales y ángulos rectos.','El rectángulo tiene ángulos rectos, pero ¿sus lados son todos iguales?','El rombo tiene lados iguales, pero ¿ángulos rectos?']},{q:'En una circunferencia, el segmento que va del centro a cualquier punto del borde se llama…',o:['Diámetro','Radio','Cuerda','Arco'],a:1,h:['Hay uno que pasa por el centro de lado a lado y otro que es la mitad.','El diámetro cruza toda la circunferencia.','Buscá el que va solo del centro al borde.']}],
+ 'LEN-01':[{text:'El cóndor andino puede volar más de 300 kilómetros en un día sin mover casi las alas. Aprovecha las corrientes de aire caliente que suben desde las montañas.',q:'¿Cuántos kilómetros puede volar el cóndor en un día?',o:['Menos de 30','Más de 300','Exactamente 100','No lo dice'],a:1,h:['El dato está escrito en el texto. Buscá un número.','Leé de nuevo la primera oración.','Fijate la palabra que está antes del número.']}],
+ 'LEN-02':[{text:'Tomás quería ganar la carrera de la escuela, pero el día anterior se torció el tobillo. Igual fue a alentar a sus compañeros. Cuando su amigo Bruno cruzó la meta, Tomás gritó más fuerte que nadie.',q:'¿Cuál es el conflicto del cuento?',o:['Bruno gana la carrera','Tomás se lastima y no puede correr','Tomás grita fuerte','Hay una carrera en la escuela'],a:1,h:['El conflicto es el problema que tiene el personaje.','¿Qué le impide a Tomás cumplir lo que quería?','El desenlace es cómo termina; el conflicto aparece antes.']}],
+ 'LEN-03':[{text:'Cuenta la leyenda guaraní que el yerbal nació cuando la diosa Luna, en agradecimiento a un anciano que la salvó, le regaló una planta para compartir con su pueblo.',q:'¿Qué intenta explicar esta leyenda?',o:['Por qué la Luna brilla','El origen de la yerba mate','Cómo cazaban los guaraníes','Por qué los ancianos son sabios'],a:1,h:['Las leyendas suelen explicar el origen de algo.','¿Qué "nació" según el texto?','Un yerbal es un campo de plantas de yerba.']}],
+ 'LEN-04':[{text:'Las abejas son muy importantes para la naturaleza. Cuando van de flor en flor transportan polen, y eso permite que las plantas den frutos. Sin abejas, habría menos frutas y verduras.',q:'¿Cuál es el tema central del texto?',o:['Las abejas pican','La importancia de las abejas para las plantas','Las frutas son ricas','Cómo se hace la miel'],a:1,h:['El tema central es la idea que se repite en todo el texto.','Leé la primera oración: muchas veces anuncia el tema.','Descartá las opciones que el texto no menciona.']}],
+ 'LEN-05':[{text:'Martina abrió la puerta y se quedó quieta. El piso estaba lleno de barro y las cortinas, empapadas. "Te dije que cerraras la ventana", murmuró su abuela.',q:'¿Qué pasó antes de que Martina abriera la puerta?',o:['Hubo una fiesta','Entró la lluvia por la ventana abierta','La abuela limpió','Martina jugó en el patio'],a:1,h:['El texto no lo dice directamente. Buscá pistas.','Barro, cortinas empapadas… ¿qué moja las cosas?','¿Qué dice la abuela sobre la ventana?']}],
+ 'LEN-06':[{q:'Escribí un cuento breve (4 o 5 oraciones) sobre un perro que se pierde en la plaza. Tiene que tener un problema y un final.',dev:1,h:['Planificá: ¿quién es el perro, qué le pasa y cómo termina?','Usá conectores como "un día", "de repente", "finalmente".','Releé: ¿se entiende el problema y el final?']}],
+ 'LEN-07':[{q:'En la oración "El gato negro duerme en el sillón", ¿cuál es el adjetivo?',o:['gato','negro','duerme','sillón'],a:1,h:['El adjetivo dice cómo es el sustantivo.','Primero encontrá el sustantivo: ¿de quién se habla?','¿Qué palabra describe al gato?']},{q:'¿Qué palabra es un verbo?',o:['mesa','alegre','saltan','rápido'],a:2,h:['El verbo indica una acción.','Probá poner "yo" o "ellos" adelante.','¿Cuál se puede hacer?']}],
+ 'LEN-08':[{q:'¿Qué palabra está bien escrita?',o:['vicicleta','bicicleta','bisicleta','bicicreta'],a:1,h:['Pensá en "bici".','Se escribe con b al principio.','La sílaba del medio es "ci".']}],
+ 'LEN-09':[{q:'Corregí la puntuación y agregá raya de diálogo: hola abuela dijo martina perdón por la ventana',dev:1,h:['El diálogo empieza con raya (—).','Los nombres propios van con mayúscula.','Después de lo que dice el personaje, otra raya antes de "dijo".']}],
+ 'ING-01':[{q:'Choose the correct answer: "What\'s your name?"',o:['I\'m fine','My name is Ana','I\'m nine','Goodbye'],a:1,h:['"Name" significa nombre.','La pregunta es "¿Cómo te llamás?".','Buscá la respuesta que dice un nombre.']}],
+ 'ING-02':[{q:'How do you write 15 in English?',o:['fifty','fifteen','five','fourteen'],a:1,h:['Los números del 13 al 19 terminan en "-teen".','"Five" es 5.','Fifty es 50: termina en "-ty".']},{q:'The sun is…',o:['blue','yellow','green','black'],a:1,h:['¿De qué color es el sol?','Yellow = amarillo.','Blue = azul, green = verde.']}],
+ 'ING-03':[{q:'My mother\'s mother is my…',o:['sister','grandmother','aunt','cousin'],a:1,h:['Es la mamá de tu mamá.','"Grand" se usa para abuelos.','Grandmother = abuela.']}],
+ 'ING-04':[{q:'Complete: "She ___ my friend."',o:['am','is','are','be'],a:1,h:['I am, you are, he/she is…','"She" es ella: una sola persona.','Con he, she, it usamos "is".']}],
+ 'ING-05':[{q:'Complete: "My dog ___ got a long tail."',o:['have','has','is','are'],a:1,h:['Con I, you, we, they: have got.','Con he, she, it: has got.','"My dog" es "it".']},{q:'Describe your favourite animal in 2 sentences. Use "It has got…" and a colour.',dev:1,h:['Ejemplo: "My cat is grey. It has got green eyes."','Usá colores: black, white, brown…','Revisá mayúscula y punto.']}],
+ 'ING-06':[{text:'My name is Tom. I can swim and I can ride a bike. I can\'t play the guitar, but my sister can!',q:'What can\'t Tom do?',o:['Swim','Ride a bike','Play the guitar','Read'],a:2,h:['"Can\'t" significa "no puede".','¿Qué viene después de "can\'t"?','Play the guitar = tocar la guitarra.']}],
+ 'ING-07':[{q:'"I get up at seven o\'clock." What time does he get up?',o:['7:00','11:00','7:30','6:00'],a:0,h:['"Seven" es 7.','"O\'clock" es "en punto".','Buscá las 7 en punto.']}],
+ 'ING-08':[{text:'Hi! I\'m Lucy. I\'m ten. I\'ve got a brother, Sam. We live in a small house with a big garden and two cats.',q:'How many cats have they got?',o:['One','Two','Three','None'],a:1,h:['Buscá la palabra "cats".','Mirá el número que está antes.','Two = 2.']}]};
+
+const MORE={
+ 'MAT-09':[{q:'¿Cuántos lados tiene un hexágono?',o:['5','6','8','4'],a:1,h:['"Hexa" quiere decir seis.','Pentágono tiene 5, octógono 8.','Contá los lados de una celda de panal de abejas.']},{q:'Un triángulo que tiene sus 3 lados iguales se llama…',o:['Escaleno','Isósceles','Equilátero','Rectángulo'],a:2,h:['"Equi" significa igual.','Isósceles tiene 2 lados iguales.','Escaleno no tiene lados iguales.']},{q:'Si el radio de una circunferencia mide 4 cm, ¿cuánto mide el diámetro?',o:['2 cm','4 cm','8 cm','16 cm'],a:2,h:['El diámetro cruza toda la circunferencia pasando por el centro.','El diámetro son dos radios.','4 + 4 = ?']}],
+ 'LEN-01':[{text:'La biblioteca del barrio abre de lunes a viernes de 9 a 17. Los sábados abre solo a la mañana, de 9 a 13. Para llevar libros a casa hay que hacerse socio gratis.',q:'¿Hasta qué hora abre la biblioteca los sábados?',o:['Hasta las 17','Hasta las 13','Hasta las 9','No abre'],a:1,h:['Buscá la palabra "sábados".','Leé la oración completa donde aparece.','Fijate el segundo número de ese horario.']},{text:'El hornero construye su nido con barro y paja. El nido tiene forma de horno y una entrada lateral que protege a los pichones del viento.',q:'¿Con qué materiales construye el hornero su nido?',o:['Ramas y hojas','Barro y paja','Piedras','Plumas'],a:1,h:['Buscá la palabra "construye".','Lo que sigue a "con" son los materiales.','Son dos materiales.']}],
+ 'LEN-02':[{text:'Lola encontró un gatito en la lluvia. Quería llevarlo a casa, pero su mamá era alérgica. Entonces habló con la vecina, que adoptó al gatito, y Lola lo visita todas las tardes.',q:'¿Cómo termina el cuento (desenlace)?',o:['Lola encuentra un gatito','La mamá es alérgica','La vecina adopta al gatito y Lola lo visita','Llueve mucho'],a:2,h:['El desenlace es cómo se resuelve el problema.','Fijate qué pasa al final del texto.','Buscá después de la palabra "Entonces".']},{text:'Juan perdió la llave de su casa. La buscó en la escuela, en la plaza y en el kiosco. Cuando ya estaba por llorar, su perro apareció moviendo la cola… con la llave en la boca.',q:'¿Quién resuelve el problema?',o:['Juan','El kiosquero','El perro','La maestra'],a:2,h:['¿Quién aparece al final?','¿Quién tiene la llave?','Leé la última oración.']}],
+ 'LEN-03':[{text:'Los antiguos griegos contaban que Prometeo robó el fuego de los dioses para regalárselo a los humanos. Por eso fue castigado por Zeus.',q:'¿Qué tipo de texto es?',o:['Una noticia','Un mito','Una receta','Una carta'],a:1,h:['Aparecen dioses y explica el origen de algo.','Las recetas tienen ingredientes; las noticias, hechos reales.','Los mitos suelen tener dioses y héroes.']},{text:'Dice la leyenda que el ceibo nació cuando Anahí, una joven guaraní, fue castigada en el fuego. Al día siguiente, en ese lugar apareció un árbol con flores rojas.',q:'¿Qué explica esta leyenda?',o:['Por qué llueve','El origen de la flor del ceibo','Cómo se hace fuego','Quién era Zeus'],a:1,h:['Las leyendas explican el origen de algo.','¿Qué "apareció" al final?','Las flores del ceibo son rojas.']}],
+ 'LEN-04':[{text:'El agua cubre casi tres cuartas partes del planeta. Sin embargo, la mayor parte es salada. Por eso es importante cuidar el agua dulce que usamos para tomar y cocinar.',q:'¿Qué propone el texto?',o:['Tomar agua salada','Cuidar el agua dulce','Viajar al mar','Cocinar menos'],a:1,h:['Buscá la oración que empieza con "Por eso".','Esa oración dice la idea principal.','¿Qué hay que cuidar?']},{text:'Los dinosaurios vivieron hace millones de años. Algunos eran enormes, como el Argentinosaurus, que medía más de 30 metros. Sus huesos fueron encontrados en Neuquén.',q:'¿Dónde se encontraron los huesos del Argentinosaurus?',o:['En Córdoba','En Neuquén','En Brasil','No lo dice'],a:1,h:['Buscá la palabra "encontrados".','Es el nombre de una provincia.','Leé la última oración.']}],
+ 'LEN-05':[{text:'Pedro se puso el abrigo, la bufanda y los guantes. Antes de salir, miró por la ventana: todo estaba blanco.',q:'¿Qué podemos inferir?',o:['Hace calor','Nevó','Es de noche','Pedro va a la playa'],a:1,h:['¿Para qué se usa bufanda y guantes?','"Todo estaba blanco": ¿qué cosa cubre todo de blanco?','Uní las dos pistas.']},{text:'Cuando la maestra entró, todos aplaudieron. En el pizarrón decía "¡Feliz cumple!" y había globos en las ventanas.',q:'¿Qué festejan?',o:['El fin de clases','El cumpleaños de la maestra','Un partido','El Día del Niño'],a:1,h:['¿Qué dice el pizarrón?','¿A quién aplauden cuando entra?','Uní las pistas.']}],
+ 'LEN-06':[{q:'Escribí una carta corta (4 oraciones) a un amigo contándole qué hiciste el fin de semana.',dev:1,h:['Empezá con un saludo: "Querido…".','Contá qué hiciste primero, después y al final.','Terminá con una despedida y tu nombre.']},{q:'Escribí cómo sigue esta historia (4 oraciones): "Un día, al abrir la mochila, Sol encontró un mapa misterioso…"',dev:1,h:['¿Qué hace Sol con el mapa?','Agregá un problema: algo que sale mal.','Pensá un final y usá "finalmente".']}],
+ 'LEN-07':[{q:'En "Las nubes grises tapan el sol", ¿cuál es el verbo?',o:['nubes','grises','tapan','sol'],a:2,h:['El verbo dice qué hacen.','¿Qué hacen las nubes?','Probá: "ellas ___".']},{q:'¿Qué palabra es un sustantivo?',o:['alto','corre','escuela','feliz'],a:2,h:['El sustantivo nombra personas, animales, cosas o lugares.','Probá poner "la" o "el" adelante.','¿Cuál es un lugar?']}],
+ 'LEN-08':[{q:'¿Qué oración está bien escrita?',o:['ayer fui a la plaza.','Ayer fui a la plaza.','Ayer fui a la Plaza','ayer Fui a la plaza'],a:1,h:['Las oraciones empiezan con mayúscula.','Terminan con punto.','"Plaza" acá no es un nombre propio.']},{q:'¿Cuál está bien escrita?',o:['Canción','Cancion','Kanción','Canzión'],a:0,h:['Se escribe con c.','Termina en -ción.','Las palabras agudas terminadas en n llevan tilde.']}],
+ 'LEN-09':[{q:'¿Qué oración tiene bien puesta la raya de diálogo?',o:['—Vamos al parque —dijo Ana.','Vamos al parque dijo Ana.','—Vamos al parque dijo Ana—','Vamos —al parque— dijo Ana.'],a:0,h:['La raya va al empezar a hablar.','Otra raya separa lo que dice del narrador ("dijo").','Al final va punto.']},{q:'Agregá las comas: "En la mochila tengo lápices goma regla y cuaderno."',dev:1,h:['En una enumeración se separan los elementos con coma.','Antes de "y" no va coma.','Copiá la oración completa con las comas.']}],
+ 'ING-01':[{q:'"Good morning!" se usa…',o:['A la noche','A la mañana','Para despedirse','Para preguntar el nombre'],a:1,h:['"Morning" es mañana.','"Good night" es para la noche.','Es un saludo.']},{q:'Complete: "How old ___ you?"',o:['is','are','am','be'],a:1,h:['Con "you" usamos "are".','I am, you are…','La pregunta es "¿cuántos años tenés?".']}],
+ 'ING-02':[{q:'Green + yellow are…',o:['colours','numbers','animals','days'],a:0,h:['Green = verde, yellow = amarillo.','¿Qué son verde y amarillo?','Colours = colores.']},{q:'How do you say 40 in English?',o:['fourteen','forty','four','fourty'],a:1,h:['Las decenas terminan en -ty.','Ojo: se escribe sin "u".','Fourteen es 14.']}],
+ 'ING-03':[{q:'In the classroom you write with a…',o:['pencil','window','door','board'],a:0,h:['¿Con qué escribís?','Pencil = lápiz.','Window = ventana.']},{q:'My father\'s son is my…',o:['sister','brother','uncle','father'],a:1,h:['Es el hijo de tu papá, pero no sos vos.','Brother = hermano.','Sister es hermana.']}],
+ 'ING-04':[{q:'Complete: "We ___ friends."',o:['is','am','are','be'],a:2,h:['We = nosotros.','Con we, you, they usamos "are".','I am, she is, we…']},{q:'Complete: "I ___ nine years old."',o:['am','is','are','be'],a:0,h:['Con "I" usamos "am".','I am = yo soy / yo tengo (edad).','Es la única forma con I.']}],
+ 'ING-05':[{q:'Complete: "I ___ got two sisters."',o:['has','have','am','is'],a:1,h:['Con I usamos "have got".','"Has got" es para he, she, it.','I have…']}],
+ 'ING-06':[{q:'A fish can…',o:['fly','swim','climb trees','read'],a:1,h:['¿Qué hace un pez?','Swim = nadar.','Fly = volar.']},{q:'Complete: "Birds ___ fly."',o:['can','can\'t','is','has'],a:0,h:['¿Los pájaros pueden volar?','Can = puede.','Can\'t = no puede.']}],
+ 'ING-07':[{q:'"I have breakfast" means…',o:['Ceno','Desayuno','Almuerzo','Duermo'],a:1,h:['Breakfast es la primera comida del día.','Lunch = almuerzo, dinner = cena.','"Have breakfast" = desayunar.']},{q:'What time is it? It\'s half past four.',o:['4:00','4:30','4:15','5:30'],a:1,h:['"Half" es media.','"Past four" = después de las cuatro.','Cuatro y media.']}],
+ 'ING-08':[{text:'This is Max. He is a dog. He is brown and white. He can run very fast but he can\'t swim.',q:'What colour is Max?',o:['Black','Brown and white','Grey','Yellow'],a:1,h:['Buscá la palabra "colour" o colores.','Leé la tercera oración.','Brown = marrón, white = blanco.']},{text:'My name is Ana. I live in Buenos Aires. I go to school at eight o\'clock. My favourite subject is Maths.',q:'What is Ana\'s favourite subject?',o:['English','Maths','Art','Music'],a:1,h:['Buscá "favourite subject".','Subject = materia.','Leé la última oración.']}]};
+for(const k in MORE)BANK[k]=(BANK[k]||[]).concat(MORE[k]);
+function item(code){const g=GEN[code];if(g)return {...g(),sk:code};const b=BANK[code];return {...b[R(0,b.length-1)],sk:code}}
+const kindOf=X=>X.dev?'A desarrollar':X.text?'Comprensión de texto':'Opción múltiple';
+
+/* ---------- Datos: Supabase. Todo pasa por funciones seguras (ver supabase/schema.sql) ---------- */
+const CFG=window.LUMI_CONFIG||{};
+let students={},alerts=[],me=null,role=null,cursos={},tareas={},draft=null,cId=null,gate=null,usuario='',tok='';
+const getK=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},setK=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const ssGet=()=>{try{return JSON.parse(sessionStorage.getItem('lumi-sesion'))||null}catch(e){return null}},ssSet=v=>{try{v?sessionStorage.setItem('lumi-sesion',JSON.stringify(v)):sessionStorage.removeItem('lumi-sesion')}catch(e){}};
+async function api(fn,args={}){
+ const r=await fetch(String(CFG.supabaseUrl).replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+CFG.supabaseAnonKey},body:JSON.stringify(args)});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);if(m==='sesion_invalida'&&role)sessionLost();throw Object.assign(new Error(m),{code:m})}
+ return j;
+}
+function toast(m){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),5000)}
+function sessionLost(){ssSet(null);tok='';role=null;login();toast('Tu sesión terminó. Volvé a entrar.')}
+async function busy(btn,fn){if(btn){if(btn.disabled)return;btn.disabled=true}try{return await fn()}catch(e){if(e.code!=='sesion_invalida')toast(e.code==='sin_permiso'?'No tenés permiso para hacer eso.':'No pudimos conectar. Revisá internet y probá de nuevo.')}finally{if(btn)btn.disabled=false}}
+const fmtCode=c=>c?c.slice(0,3)+'-'+c.slice(3):'';
+const normCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const courseLink=cid=>location.href.split('#')[0]+'#curso-'+cursos[cid].codigo;
+const CS=()=>Object.entries(students).filter(([,s])=>s.curso===cId);
+const myCursos=()=>Object.entries(cursos).sort((a,b)=>(a[1].div+a[1].turno).localeCompare(b[1].div+b[1].turno));
+const OWN=['nombre','curso','tiene_clave'];
+const fromRow=(a,curso)=>({...(a.estado||{}),nombre:a.nombre,curso:a.curso||curso,tiene_clave:a.tiene_clave});
+const estadoOf=s=>{const e={};for(const k in s)if(!OWN.includes(k))e[k]=s[k];return e};
+let saveT=null,saving=Promise.resolve();
+function save(id){if(role!=='al'||id!==me)return;const s=students[id];s.hist=(s.hist||[]).slice(-40);clearTimeout(saveT);saveT=setTimeout(flush,700)}
+function flush(){clearTimeout(saveT);saveT=null;if(role!=='al'||!tok||!students[me])return saving;const e=estadoOf(students[me]),k=tok;saving=saving.then(()=>api('alumno_guardar',{p_token:k,p_estado:e})).catch(err=>{if(err.code!=='sesion_invalida')toast('No se pudo guardar tu avance. Revisá internet.')});return saving}
+addEventListener('pagehide',()=>{if(saveT)flush()});
+function addAlert(a){if(role==='al')api('alerta_crear',{p_token:tok,p_texto:a.texto}).catch(()=>{})}
+async function loadCursos(){const d=await api('docente_cursos',{p_token:tok});usuario=d.usuario;cursos={};d.cursos.forEach(c=>{cursos[c.id]=c})}
+async function loadCourse(cid){const d=await api('curso_panel',{p_token:tok,p_curso:cid});cursos[cid]={...cursos[cid],...d.curso};cId=cid;setK('lumi-dcurso',cid);students={};d.alumnos.forEach(a=>{students[a.id]=fromRow(a,cid)});tareas={};d.tareas.forEach(t=>{tareas[t.id]=t});alerts=d.alertas}
+const weakPin=p=>/^(\d)\1{3}$|^1234$|^4321$/.test(p);
+const TURNOS=['Mañana','Tarde','Vespertino','Jornada completa'];
+const curLabel=(cid=cId)=>{const c=cursos[cid];if(!c)return '4°';return `4° ${c.div} · ${c.turno==='Jornada completa'?'Jornada completa':'Turno '+c.turno.toLowerCase()}`};
+const sc=(s,c)=>(s.m||{})[c]||0;
+const unlocked=(s,k)=>k.p.every(p=>sc(s,p)>=60);
+const avgS=(s,sub)=>{const l=SK.filter(k=>k.s===sub);return Math.round(l.reduce((a,k)=>a+sc(s,k.c),0)/l.length)};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Motor adaptativo ---------- */
+function nextSkill(s,sub){
+ const pool=SK.filter(k=>(!sub||k.s===sub)&&unlocked(s,k));
+ const weak=pool.filter(k=>sc(s,k.c)<80).sort((a,b)=>sc(s,a.c)-sc(s,b.c));
+ if(weak.length&&Math.random()>.15)return weak[R(0,Math.min(1,weak.length-1))];
+ return pool[R(0,pool.length-1)]||SK.find(k=>k.s===sub);
+}
+function record(ok,code,hints,tipo){
+ const s=students[me];s.m=s.m||{};const v=sc(s,code);
+ s.m[code]=Math.max(0,Math.min(100,ok?v+(hints?8:15):v-8));
+ s.hist=s.hist||[];s.hist.push({t:Date.now(),sk:code,ok:!!ok,h:hints,tipo});
+ s.ult=Date.now();save(me);
+}
+
+/* ---------- Diagnóstico ---------- */
+const DIAG=['MAT-01','MAT-03','MAT-04','MAT-05','LEN-01','LEN-02','LEN-07','ING-02','ING-04','ING-06'];
+let dq=[],di=0,dres={};
+
+/* ---------- Interfaz ---------- */
+const $=s=>document.querySelector(s),main=$('#main'),nav=$('#nav'),chat=$('#chat'),app=$('#app');
+let view='inicio',X=null,hint=0,history_=[];
+function navHTML(){
+ app.classList.remove('gate');
+ if(role==='doc'){app.classList.add('doc');nav.innerHTML=`<div class="logo">Pizarra <b>Lumi</b></div>${[['curso','Mi curso','Curso'],['material','Material y tareas','Tareas'],['textos','Textos para leer','Textos'],['mapa','Mapa de calor','Mapa'],['alertas','Alertas','Alertas'],['fuentes','Fuentes','Fuentes']].map(([id,n,m])=>`<button data-go="${id}"><span class="lg">${n}</span><span class="sm">${m}</span></button>`).join('')}<div class="who">${esc(usuario)}<strong>${esc(curLabel())}</strong><button data-go="cursos">Mis cursos</button><br><button data-out>Cerrar sesión</button></div><button class="out" data-out>Salir</button>`;return}
+ app.classList.remove('doc');const s=students[me];
+ nav.innerHTML=`<div class="logo">Pizarra <b>Lumi</b></div>${[['inicio','Inicio','#ffc531'],['mat','Matemática',SUB.mat.h],['len','Lengua',SUB.len.h],['ing','Inglés',SUB.ing.h]].map(([id,n,c])=>`<button data-go="${id}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}<div class="who">Hola<strong>${esc(s.nombre)}</strong><button data-out>Cerrar sesión</button></div><button class="out" data-out>Salir</button>`;
+}
+function mark(){nav.querySelectorAll(':scope > [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===view))}
+async function loadGate(code){const n=normCode(code);if(!n)return null;const d=await api('curso_por_codigo',{p_codigo:n});gate=d?{code:n,...d}:{code:n,bad:true};return gate}
+function login(){
+ role=null;me=null;view='gate';cId=null;students={};app.classList.add('doc','gate');nav.innerHTML='<div class="logo">Pizarra <b>Lumi</b></div>';
+ if(!CFG.supabaseUrl||!CFG.supabaseAnonKey){main.innerHTML='<div class="login"><div class="panel"><h1 style="font-size:32px">Falta conectar la base de datos</h1><p>Completá <code>config.js</code> con la URL y la clave pública (anon) de tu proyecto de Supabase. Los pasos están en el archivo LEEME.md.</p></div></div>';return}
+ const hc=location.hash.startsWith('#curso-')?location.hash.slice(7):'';const code=hc||getK('lumi-curso');
+ main.innerHTML='<div class="login"><p>Cargando…</p></div>';
+ (code?loadGate(code):Promise.resolve(null)).then(g=>{if(view==='gate'&&!role)drawGate(g,hc)}).catch(()=>{if(view!=='gate')return;main.innerHTML='<div class="login"><div class="panel"><h2 style="margin-top:0">No pudimos conectar</h2><p>Revisá la conexión a internet.</p><div class="row"><button class="btn" data-retry>Probar de nuevo</button></div></div></div>'});
+}
+function drawGate(g,hc){
+ let c=null,names=[];const bad=g&&g.bad;
+ if(g&&!bad){cursos={[g.curso.id]:g.curso};cId=g.curso.id;students={};g.alumnos.forEach(a=>{students[a.id]={nombre:a.nombre,curso:cId,tiene_clave:a.tiene_clave}});c=g.curso;names=CS();if(hc)setK('lumi-curso',g.code)}
+ if(bad&&!hc)setK('lumi-curso','');
+ const stu=c?`<h2 style="margin-top:0">${esc(curLabel())}${c.escuela?` <small class="note" style="display:inline">· ${esc(c.escuela)}</small>`:''}</h2><p style="margin:0 0 10px">Soy alumno o alumna: <b>tocá tu nombre</b></p>${names.length?`<div class="pick">${names.map(([id,x])=>`<button data-pk="${id}">${esc(x.nombre)}</button>`).join('')}</div>`:'<p class="note">Todavía no hay alumnos en este curso. Tu docente los agrega desde su panel.</p>'}<div class="row"><button class="link" data-chc>¿No es tu curso? Cambiar de curso</button></div>`
+  :`<h2 style="margin-top:0">Soy alumno o alumna</h2>${bad?`<div class="alert">${hc?'Ese enlace no corresponde a ningún curso.':'El código de tu curso cambió.'} Pedile el enlace o el código a tu docente.</div>`:''}<form id="fCode"><label>Código de tu curso<br><input id="cc" class="pinbox" style="width:220px;letter-spacing:6px" maxlength="7" autocapitalize="characters" autocomplete="off" placeholder="ABC-234" required></label><div class="row"><button class="btn">Entrar a mi curso</button></div><div class="fb" id="ccE" aria-live="polite"></div></form><p class="note">El código te lo da tu docente. Si te mandó un enlace, abrilo y entrás directo.</p>`;
+ main.innerHTML=`<div class="login"><section class="hero">${LUMI}<div><span class="bubble">¡Hola! Soy Lumi</span><h1>Bienvenidos a Pizarra Lumi</h1></div></section>
+ <div class="grid" style="margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+ <div class="panel" style="grid-column:1/-1">${stu}</div>
+ <form class="panel" id="fDo"><h2 style="margin-top:0">Soy docente</h2><label>Usuario<br><input id="dU" autocomplete="username" autocapitalize="none" required style="width:100%"></label><br><br><label>Clave (4 números)<br><input id="dP" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required style="width:100%;letter-spacing:8px"></label><div class="row"><button class="btn" style="--c:#12a594">Entrar al panel</button><button type="button" class="link" data-signup>¿Primera vez? Creá tu cuenta</button></div><div class="fb" id="dE" aria-live="polite"></div></form></div>
+ <p class="note">Las claves se guardan cifradas. Después de 5 intentos fallidos, el ingreso se bloquea 5 minutos.</p></div>`;
+ const fc=$('#fCode');if(fc)fc.onsubmit=e=>{e.preventDefault();busy(fc.querySelector('.btn'),async()=>{const g2=await loadGate($('#cc').value);if(!g2||g2.bad){const E=$('#ccE');E.style.color='var(--coral)';E.textContent='No encontramos ese código. Revisalo o pedíselo a tu docente.';return}setK('lumi-curso',g2.code);try{history.replaceState(null,'',location.pathname+location.search)}catch(err){}drawGate(g2,'')})};
+ const fd=$('#fDo');fd.onsubmit=e=>{e.preventDefault();busy(fd.querySelector('.btn'),async()=>{const E=$('#dE');E.style.color='var(--coral)';
+  const r=await api('docente_entrar',{p_usuario:$('#dU').value.trim(),p_pin:$('#dP').value.trim()});
+  if(r.error){E.textContent=r.error==='bloqueado'?'Demasiados intentos. Esperá 5 minutos y probá de nuevo.':'Usuario o clave incorrectos.';$('#dP').value='';return}
+  tok=r.token;ssSet({tok,rol:'doc'});await enterDocente()})};
+}
+function signup(){
+ view='signup';main.innerHTML=`<div class="login"><form class="panel" id="fSu"><h1 style="font-size:34px">Crear cuenta docente</h1><p class="note" style="margin-top:0">Paso 1 de 2: tu usuario y una clave de 4 números.</p>
+ <label>Usuario<br><input id="sU" autocapitalize="none" pattern="(?:[A-Za-z0-9._]|-){3,20}" maxlength="20" placeholder="ej. profe.laura" required style="width:100%"></label><br><br>
+ <label>Clave (4 números)<br><input id="sP" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required style="width:100%;letter-spacing:8px"></label><br><br>
+ <label>Repetí la clave<br><input id="sP2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required style="width:100%;letter-spacing:8px"></label>
+ <div class="row"><button class="btn" style="--c:#12a594">Seguir</button><button type="button" class="ghost" data-back>Volver</button></div><div class="fb" id="sE" aria-live="polite"></div></form></div>`;
+ const f=$('#fSu');f.onsubmit=e=>{e.preventDefault();const u=$('#sU').value.trim().toLowerCase(),p=$('#sP').value.trim(),E=$('#sE');E.style.color='var(--coral)';
+  if(!/^\d{4}$/.test(p)){E.textContent='La clave tiene que tener 4 números.';return}
+  if(p!==$('#sP2').value.trim()){E.textContent='Las claves no coinciden.';return}
+  if(weakPin(p)){E.textContent='Elegí una clave menos fácil de adivinar que 1234 o 1111.';return}
+  busy(f.querySelector('.btn'),async()=>{const r=await api('docente_registrar',{p_usuario:u,p_pin:p});
+   if(r.error){E.textContent={usuario_existe:'Ese usuario ya existe. Elegí otro.',usuario_invalido:'El usuario usa de 3 a 20 letras, números, punto o guion.',clave_debil:'Elegí una clave menos fácil de adivinar.'}[r.error]||'No se pudo crear la cuenta.';return}
+   tok=r.token;usuario=r.usuario;cursos={};ssSet({tok,rol:'doc'});role='doc';cursoSetup(null,true)})};
+}
+async function enterDocente(){
+ role='doc';await loadCursos();const mine=myCursos();
+ if(!mine.length)return cursoSetup(null,true);
+ const last=getK('lumi-dcurso');await loadCourse(mine.some(([k])=>k===last)?last:mine[0][0]);
+ navHTML();go('curso');
+}
+function pinScreen(id){
+ const s=students[id];if(!s)return login();let tries=0;view='pin';const has=s.tiene_clave;
+ const box=(i,l)=>`<label>${l}<br><input id="${i}" class="pinbox" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>`;
+ main.innerHTML=`<div class="login"><form class="panel" id="fPin"><div class="row" style="margin:0 0 8px">${LUMI}<h1 style="font-size:36px">¡Hola, ${esc(s.nombre)}!</h1></div>
+ ${has?`<p>Escribí tu clave de 4 números.</p>${box('p1','Tu clave')}`:`<p><b>Es tu primera vez.</b> Inventá una clave de 4 números y acordate de ella: la vas a usar siempre para entrar.</p>${box('p1','Tu clave nueva')}<br><br>${box('p2','Repetila')}`}
+ <div class="row"><button class="btn">Entrar</button><button type="button" class="ghost" data-back>No soy yo</button></div><div class="fb" id="pE" aria-live="polite"></div>
+ ${has?'<p class="note">¿Te la olvidaste? Pedile a tu docente que la resetee y vas a poder crear una nueva.</p>':''}</form></div>`;
+ $('#p1').focus();
+ const f=$('#fPin');f.onsubmit=e=>{e.preventDefault();const p=$('#p1').value.trim(),E=$('#pE');E.style.color='var(--coral)';
+  if(!/^\d{4}$/.test(p)){E.textContent='La clave tiene 4 números.';return}
+  if(!has){if(p!==$('#p2').value.trim()){E.textContent='Las dos claves no son iguales. Escribilas de nuevo.';return}if(weakPin(p)){E.textContent='Esa es muy fácil de adivinar. Inventá otra.';return}}
+  busy(f.querySelector('.btn'),async()=>{const r=await api(has?'alumno_entrar':'alumno_crear_clave',{p_alumno:id,p_pin:p});
+   if(r.error==='clave'){tries++;$('#p1').value='';E.textContent=tries>=3?'Esa no es tu clave. Si no te la acordás, pedile a tu docente que la resetee.':'Esa no es. Probá de nuevo.';return}
+   if(r.error==='bloqueado'){E.textContent='Probaste muchas veces. Esperá 5 minutos o pedile a tu docente que resetee tu clave.';return}
+   if(r.error==='sin_clave'){s.tiene_clave=false;return pinScreen(id)}
+   if(r.error==='ya_tiene_clave'){s.tiene_clave=true;return pinScreen(id)}
+   if(r.error){E.textContent='Esa es muy fácil de adivinar. Inventá otra.';return}
+   tok=r.token;ssSet({tok,rol:'al'});await enterStudent()})};
+}
+async function enterStudent(){
+ const d=await api('alumno_estado',{p_token:tok});
+ me=d.alumno.id;cursos={[d.curso.id]:d.curso};cId=d.curso.id;students={[me]:fromRow(d.alumno)};tareas={};d.tareas.forEach(t=>{tareas[t.id]=t});
+ setK('lumi-curso',d.curso.codigo);role='al';navHTML();chat.innerHTML='';say(`¡Hola, ${students[me].nombre}! Soy Lumi. Si te trabás, preguntame.`,'t');go('inicio');
+}
+function cursoSetup(cid,first){
+ const c=(cid&&cursos[cid])||{};view='setup';nav.innerHTML='<div class="logo">Pizarra <b>Lumi</b></div>';app.classList.add('doc');app.classList.remove('gate');
+ main.innerHTML=`<div class="login"><form class="panel" id="fCu"><h1 style="font-size:34px">${first?'Paso 2 de 2: tu curso':cid?'Datos del curso':'Nuevo curso'}</h1><p>${cid?'Podés corregir la división, el turno o la escuela.':'Al guardarlo, Pizarra Lumi le crea un código y un enlace para compartir con los alumnos.'}</p>
+ <label>Grado<br><select disabled style="width:100%"><option>4° grado</option></select></label><br><br>
+ <label>División<br><select id="cDiv" required style="width:100%">${['A','B','C','D','E','F','G','H'].map(d=>`<option ${c.div===d?'selected':''}>${d}</option>`).join('')}</select></label><br><br>
+ <label>Turno<br><select id="cTur" required style="width:100%">${TURNOS.map(t=>`<option ${c.turno===t?'selected':''}>${t}</option>`).join('')}</select></label><br><br>
+ <label>Escuela (opcional)<br><input id="cEsc" maxlength="60" value="${esc(c.escuela||'')}" placeholder="ej. EP N° 12, La Matanza" style="width:100%"></label>
+ <div class="row"><button class="btn" style="--c:#12a594">${first?'Crear curso e ir al panel':cid?'Guardar':'Crear curso'}</button>${first?'':'<button type="button" class="ghost" data-go="cursos">Cancelar</button>'}</div><div class="fb" id="cuE"></div></form></div>`;
+ const fu=$('#fCu');fu.onsubmit=e=>{e.preventDefault();busy(fu.querySelector('.btn'),async()=>{
+  const r=await api('curso_guardar',{p_token:tok,p_id:cid||null,p_division:$('#cDiv').value,p_turno:$('#cTur').value,p_escuela:$('#cEsc').value.trim()});
+  if(r.error){const E=$('#cuE');E.style.color='var(--coral)';E.textContent='Ya tenés un curso con esa división, turno y escuela.';return}
+  cursos[r.id]=r;await loadCourse(r.id);navHTML();go('curso')})};
+}
+function misCursos(){
+ const l=myCursos();
+ main.innerHTML=`<h1>Mis cursos</h1><p>Cada curso tiene su propio código y su propia lista de alumnos y tareas.</p><div class="list">${l.map(([k,c])=>{const n=k===cId?CS().length:(c.alumnos||0);return `<div class="tx"><div class="row" style="margin:0;justify-content:space-between"><div><b style="font:800 22px 'Baloo 2',sans-serif">${esc(curLabel(k))}</b><small class="note" style="display:block;margin:0">${c.escuela?esc(c.escuela)+' · ':''}${n} alumno${n===1?'':'s'} · código <b>${fmtCode(c.codigo)}</b></small></div><div class="row" style="margin:0">${k===cId?'<span class="opt right">Abierto</span>':`<button class="btn" data-cur="${k}">Abrir</button>`}<button class="ghost" data-cedit="${k}">Datos</button></div></div></div>`}).join('')}</div>
+ <div class="row"><button class="btn" style="--c:#12a594" data-cnew>Crear otro curso</button></div>`;
+}
+const LUMI='<svg class="lumi" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25" r="21" fill="#ffc531" stroke="#1d2340" stroke-width="2.5"/><circle cx="17" cy="22" r="4" fill="#1d2340"/><circle cx="31" cy="22" r="4" fill="#1d2340"/><circle cx="18.3" cy="20.6" r="1.3" fill="#fff"/><circle cx="32.3" cy="20.6" r="1.3" fill="#fff"/><path d="M16 31q8 7 16 0" stroke="#1d2340" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="11" cy="29" r="3" fill="#ff8a8d" opacity=".7"/><circle cx="37" cy="29" r="3" fill="#ff8a8d" opacity=".7"/><path d="M24 4v-3M20 5l-2-3M28 5l2-3" stroke="#1d2340" stroke-width="2.5" stroke-linecap="round"/></svg>';
+function confetti(){const c=['#ff5a5f','#ffc531','#2f6bff','#1fae6b','#7a4dff'];for(let i=0;i<24;i++){const e=document.createElement('i');e.className='conf';e.style.left=R(2,98)+'vw';e.style.background=c[i%5];e.style.animationDelay=(Math.random()*.4)+'s';document.body.append(e);setTimeout(()=>e.remove(),2000)}}
+function ring(p){return `<svg class="ring" viewBox="0 0 36 36" aria-label="${p}%"><circle cx="18" cy="18" r="15" fill="none" stroke="#1d2340" stroke-opacity=".15" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#1d2340" stroke-width="5" stroke-dasharray="${p*.942} 100" transform="rotate(-90 18 18)" stroke-linecap="round"/><text x="18" y="21" text-anchor="middle" font-size="9" font-weight="800" fill="#1d2340">${p}%</text></svg>`}
+function card(s,k){const v=sc(s,k.c),u=unlocked(s,k);const [l,c]=v>=80?['Dominada','var(--ok)']:u?['En práctica','var(--c)']:['Bloqueada','var(--soft)'];
+ return `<button class="sk ${u?'':'lock'}" style="--c:${SUB[k.s].c}" data-sk="${k.c}"><span class="code">${k.c}</span><span class="t">${k.n}</span><span class="pre">${k.p.length?'Necesita: '+k.p.join(', '):'Sin requisitos previos'}</span><span class="bar"><i style="width:${v}%"></i></span><span class="state" style="color:${c}">${l} · ${v}%</span></button>`}
+const pendT=s=>Object.values(tareas).filter(t=>t.curso===s.curso&&!(s.tareas||{})[t.id]).sort((a,b)=>b.creada-a.creada);
+const tBanner=s=>pendT(s).map(t=>`<div class="task"><div><small>Tarea de tu docente</small><b>${esc(t.titulo)}</b><span>${t.items.length?t.items.length+' preguntas':'Lectura'}</span></div><button class="btn" style="--c:var(--coral)" data-tarea="${t.id}">Hacer la tarea</button></div>`).join('');
+function home(){
+ const s=students[me];
+ if(!s.diag){main.innerHTML=`<section class="hero">${LUMI}<div><span class="bubble">¡Hola, ${esc(s.nombre)}! Soy Lumi</span><h1>Empecemos conociéndonos</h1><p>Son 10 preguntas cortas de Matemática, Lengua e Inglés. No es una prueba con nota: sirve para que Lumi sepa por dónde arrancar.</p><div class="row"><button class="btn" style="--c:#1d2340" data-diag>Empezar el diagnóstico</button></div></div></section>${tBanner(s)}`;return}
+ const tot=Math.round((avgS(s,'mat')+avgS(s,'len')+avgS(s,'ing'))/3);
+ const next=nextSkill(s);
+ const nf=(s.textos||[]).filter(t=>t.rev&&!t.visto);
+ main.innerHTML=`${tBanner(s)}<section class="hero">${LUMI}<div><span class="bubble">¡Qué bueno verte, ${esc(s.nombre)}!</span><h1>Hoy te propongo: ${esc(next.n)}</h1><p>Lo elegí según cómo te fue en tus últimas prácticas.</p><div class="row"><button class="btn" style="--c:#1d2340" data-go="${next.s}">Practicar ${SUB[next.s].n}</button></div></div>${ring(tot)}</section>${nf.map(t=>`<div class="fbk">Tu docente revisó tu texto de ${t.sk}: ${t.rev.ok?'¡bien logrado!':'para volver a intentar.'}${t.rev.c?' "'+esc(t.rev.c)+'"':''}</div>`).join('')}
+ <h2>Tu avance por materia</h2><div class="grid">${Object.keys(SUB).map(k=>{const a=avgS(s,k);return `<button class="sk" style="--c:${SUB[k].c}" data-go="${k}"><span class="t" style="font-size:20px">${SUB[k].n}</span><span class="pre">${SK.filter(x=>x.s===k&&sc(s,x.c)>=80).length} de ${SK.filter(x=>x.s===k).length} habilidades dominadas</span><span class="bar"><i style="width:${a}%"></i></span><span class="state" style="color:${SUB[k].c}">${a}% del año</span></button>`}).join('')}</div>
+ <h2>Para repasar</h2><div class="grid">${Object.keys(SUB).map(k=>SK.filter(x=>x.s===k&&unlocked(s,x)&&sc(s,x.c)<80).sort((a,b)=>sc(s,a.c)-sc(s,b.c))[0]).filter(Boolean).map(k=>card(s,k)).join('')}</div>`;
+}
+function seen(){const s=students[me];if(!s||!s.textos)return;let ch=0;s.textos.forEach(t=>{if(t.rev&&!t.visto){t.visto=1;ch=1}});if(ch)save(me)}
+let tq=null;
+function tarea(id){
+ const T=tareas[id];if(!T)return go('inicio');view='tarea';tq={id,i:0,ok:0,miss:false};drawT();
+}
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+function drawT(){
+ const T=tareas[tq.id],n=T.items.length;
+ const mat=`${safeUrl(T.url)?`<a class="btn" style="--c:var(--ing);display:inline-flex;align-items:center;text-decoration:none" href="${esc(T.url)}" target="_blank" rel="noopener">Abrir el libro</a>`:''}${T.texto?`<details class="panel" style="margin-top:12px"><summary><b>Leer el texto${T.archivo?' ('+esc(T.archivo)+')':''}</b></summary><div class="text" style="white-space:pre-wrap;max-height:50vh;overflow:auto">${esc(T.texto)}</div></details>`:''}`;
+ if(!n){main.innerHTML=`<h1>${esc(T.titulo)}</h1><p>Tarea de tu docente: leé el material y avisá cuando termines.</p>${mat}<div class="row"><button class="btn" data-tfin>Ya lo leí</button></div>`;return}
+ if(tq.i>=n){const pc=Math.round(tq.ok/n*100);main.innerHTML=`<section class="hero">${LUMI}<div><span class="bubble">¡Terminaste!</span><h1>${tq.ok} de ${n} bien</h1><p>${pc>=70?'¡Muy buen trabajo!':'Seguí practicando: releé el material y vas a ver que sale.'} Tu docente ya ve tu resultado.</p><div class="row"><button class="btn" style="--c:#1d2340" data-go="inicio">Volver al inicio</button></div></div></section>`;return}
+ X={...T.items.at(tq.i),sk:null};hint=0;tq.miss=false;
+ main.innerHTML=`<h1>${esc(T.titulo)}</h1><p class="note">Tarea de tu docente · pregunta ${tq.i+1} de ${n}</p>${mat}<div class="prog">${T.items.map((_,i)=>`<i class="${i<tq.i?'d':''}"></i>`).join('')}</div>
+ <div class="ex" style="--c:var(--coral)"><span class="kind">${esc(X.q)}</span>${X.text?`<div class="text">${esc(X.text)}</div>`:''}<div class="opts">${X.o.map((o,i)=>`<button data-ta="${i}">${esc(o)}</button>`).join('')}</div><div class="row"><button class="ghost" id="hint">Pedir una pista</button></div><div class="fb" id="fb" aria-live="polite"></div></div>`;
+ $('#hint').onclick=giveHint;
+}
+function ansT(i,b){
+ if(X._done)return;const fb=$('#fb');
+ if(i===X.a){X._done=1;b.classList.add('ok');if(!tq.miss)tq.ok++;fb.style.color='var(--ok)';fb.innerHTML='';const m=document.createElement('span');m.textContent=tq.miss?'¡Ahora sí! ':'¡Muy bien! ';fb.append(m);const nx=document.createElement('button');nx.className='btn';nx.textContent=tq.i+1<tareas[tq.id].items.length?'Siguiente':'Ver resultado';nx.dataset.tnext='1';fb.append(nx);if(!tq.miss)confetti()}
+ else{b.classList.add('bad');tq.miss=true;fb.style.color='var(--coral)';fb.textContent='Casi. Probá otra opción: Lumi te deja una pista.';giveHint()}
+}
+function finT(){const s=students[me],T=tareas[tq.id];s.tareas=Object.assign({},s.tareas,{[tq.id]:{ok:tq.ok,total:T.items.length,t:Date.now()}});save(me);if(!T.items.length)confetti()}
+
+/* ---- Material: PDF, enlace o texto -> ejercicios sin IA ---- */
+const STOP=new Set('porque cuando donde desde hasta entre sobre también aunque mientras entonces después antes siempre nunca mucho muchos mucha muchas otros otras todos todas estaba estaban había habían tenía tenían ellos ellas nosotros quienes cuales estos estas aquel aquella puede pueden hacer sobre según tiene tienen fueron siendo cuando donde dentro fuera porque'.split(' '));
+const HT=['Releé la oración completa: ¿qué palabra tiene sentido ahí?','Buscá esa parte en el material y leé lo que está antes y después.','Probá leer la oración en voz alta con cada opción.'];
+function genItems(raw){
+ const t=raw.replace(/-\s*\n\s*/g,'').replace(/\n\s*\n/g,'.\n').replace(/\s+/g,' ').replace(/\.\./g,'.').trim();
+ const sents=t.split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>{const w=x.split(' ').length;return w>=7&&w<=35&&/[.!?]$/.test(x)});
+ const wordsOf=x=>(x.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g)||[]).filter(w=>w.length>=5&&w.at(0)===w.at(0).toLowerCase()&&!STOP.has(w));
+ const pool=[...new Set(sents.flatMap(wordsOf))];
+ const out=[],step=Math.max(1,Math.floor(sents.length/12));
+ for(let i=0;i<sents.length&&out.length<12;i+=step){
+  const sen=sents.at(i),cand=wordsOf(sen);if(!cand.length)continue;
+  const ans=cand.slice().sort((a,b)=>b.length-a.length).at(0);
+  const d=mix(pool.filter(w=>w!==ans&&Math.abs(w.length-ans.length)<=3)).slice(0,3);if(d.length<3)continue;
+  if(out.length%4===3){const f=Math.random()<.5;out.push({q:'¿Esto dice el texto? Verdadero o falso',text:f?sen.replace(ans,d.at(0)):sen,o:['Verdadero','Falso'],a:f?1:0,h:['Buscá esta oración en el texto.','Compará palabra por palabra.','Fijate si alguna palabra cambió.']})}
+  else out.push(mc('¿Qué palabra falta?',ans,d,HT,{text:sen.replace(ans,'_____')}));
+ }
+ return out;
+}
+let pdfLib=null;
+function loadPdf(){const u='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';return pdfLib||(pdfLib=new Promise((ok,ko)=>{const a=document.createElement('script');a.src=u+'pdf.min.js';a.onerror=()=>{pdfLib=null;ko()};a.onload=()=>{const b=document.createElement('script');b.src=u+'pdf.worker.min.js';b.onerror=()=>{pdfLib=null;ko()};b.onload=()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=u+'pdf.worker.min.js';ok(L)};document.head.append(b)};document.head.append(a)}))}
+async function pdfText(file,fb){const L=await loadPdf();const doc=await L.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;const n=Math.min(doc.numPages,30);let t='';for(let i=1;i<=n;i++){fb.textContent=`Leyendo página ${i} de ${n}…`;const pg=await doc.getPage(i);const c=await pg.getTextContent();t+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n\n'}return t}
+function material(){
+ const n=CS().length,l=Object.values(tareas).filter(t=>t.curso===cId).sort((a,b)=>b.creada-a.creada);
+ main.innerHTML=`<h1>Material y tareas</h1><p>Subí un PDF, pegá un texto o compartí el enlace de un libro. Pizarra Lumi arma preguntas de lectura y vocabulario; vos las revisás y se las mandás a todo el curso.</p>
+ <form class="panel" id="mf"><label>Título de la tarea<br><input id="mt" required maxlength="80" placeholder="ej. Leyenda del ceibo" style="width:100%"></label>
+ <div class="row">${[['pdf','Subir un PDF'],['link','Enlace a un libro'],['texto','Pegar un texto']].map(([v,t],i)=>`<label class="chip"><input type="radio" name="mk" value="${v}" ${i?'':'checked'}> ${t}</label>`).join('')}</div>
+ <div id="k-pdf" class="row"><input type="file" id="mpdf" accept="application/pdf"></div>
+ <div id="k-link" hidden><input id="murl" type="url" placeholder="https://…" style="width:100%;margin-top:12px"></div>
+ <div id="k-tx" hidden><textarea id="mtx" placeholder="Pegá acá el texto (un cuento, un capítulo, una nota)…" style="margin-top:12px"></textarea></div>
+ <p class="note" id="k-help">Lumi lee el PDF, elige oraciones y arma preguntas de "¿qué palabra falta?" y de verdadero o falso. Funciona con PDF de texto; uno escaneado como foto no se puede leer.</p>
+ <div class="row"><button class="btn" id="mgen">Preparar la tarea</button></div><div class="fb" id="mfb" aria-live="polite"></div></form>
+ <div id="prev"></div>
+ <h2>Tareas enviadas</h2>${l.map(t=>{const done=CS().filter(([,s])=>(s.tareas||{})[t.id]);const pc=t.items.length&&done.length?Math.round(done.reduce((a,[,s])=>a+s.tareas[t.id].ok/s.tareas[t.id].total,0)/done.length*100):null;const pend=CS().map(x=>x[1]).filter(s=>!(s.tareas||{})[t.id]);
+  return `<div class="tx"><div class="row" style="margin:0;justify-content:space-between"><div><b>${esc(t.titulo)}</b><small class="note" style="display:block;margin:0">${new Date(t.creada).toLocaleDateString('es-AR')} · ${t.items.length?t.items.length+' preguntas':'Lectura'}${t.archivo?' · '+esc(t.archivo):''}</small></div><button class="ghost" data-tdel="${t.id}">Borrar</button></div>
+  <div class="bar" style="--c:var(--ok);margin:10px 0"><i style="width:${n?Math.round(done.length/n*100):0}%"></i></div><b>${done.length} de ${n}</b> la hicieron${pc!=null?` · promedio ${pc}% de respuestas bien`:''}
+  ${pend.length?`<p class="note">Falta: ${pend.map(s=>esc(s.nombre)).join(', ')}</p>`:''}<div class="cf" id="tc-${t.id}" hidden></div></div>`}).join('')||'<p class="note">Todavía no mandaste tareas.</p>'}`;
+ const kind=()=>main.querySelector('[name=mk]:checked').value;
+ main.querySelectorAll('[name=mk]').forEach(r=>r.onchange=()=>{const k=kind();$('#k-pdf').hidden=k!=='pdf';$('#k-link').hidden=k!=='link';$('#k-tx').hidden=k==='pdf';$('#mtx').placeholder=k==='link'?'Opcional: pegá un fragmento del libro y Lumi arma preguntas sobre él…':'Pegá acá el texto (un cuento, un capítulo, una nota)…';$('#k-help').textContent=k==='link'?'Los alumnos ven un botón para abrir el libro. Si pegás un fragmento, Lumi arma preguntas; si no, podés escribir las tuyas o dejarla como lectura.':k==='pdf'?'Lumi lee el PDF, elige oraciones y arma preguntas de "¿qué palabra falta?" y de verdadero o falso. Funciona con PDF de texto; uno escaneado como foto no se puede leer.':'Lumi elige oraciones del texto y arma preguntas de "¿qué palabra falta?" y de verdadero o falso.'});
+ $('#mf').onsubmit=async e=>{e.preventDefault();const k=kind(),fb=$('#mfb');fb.style.color='var(--ink)';let tx='',arch='',url='';
+  try{if(k==='pdf'){const f=$('#mpdf').files[0];if(!f){fb.textContent='Elegí un archivo PDF.';return}arch=f.name;tx=await pdfText(f,fb)}else{tx=$('#mtx').value;url=k==='link'?$('#murl').value.trim():''}}
+  catch(err){fb.style.color='var(--coral)';fb.textContent='No pude leer ese PDF. Probá con otro o pegá el texto.';return}
+  if(k==='link'&&!safeUrl(url)){fb.style.color='var(--coral)';fb.textContent='Pegá un enlace que empiece con https://';return}
+  const items=tx.trim()?genItems(tx):[];
+  if(k!=='link'&&!tx.trim()){fb.style.color='var(--coral)';fb.textContent=k==='pdf'?'Ese PDF no tiene texto para leer (puede ser una foto escaneada). Pegá el texto en su lugar.':'Pegá un texto.';return}
+  fb.textContent=items.length?`Listo: Lumi armó ${items.length} preguntas. Revisalas antes de enviar.`:'No encontré oraciones para armar preguntas automáticas. Podés agregar las tuyas.';
+  draft={titulo:$('#mt').value.trim(),tipo:k,url,archivo:arch,texto:tx.trim().slice(0,15000),items};drawDraft()};
+ if(draft)drawDraft();
+}
+function drawDraft(){
+ const P=$('#prev');if(!P||!draft)return;const n=CS().length;
+ P.innerHTML=`<h2>Revisá la tarea: ${esc(draft.titulo)}</h2>${draft.items.map((it,i)=>`<div class="tx"><div class="row" style="margin:0;justify-content:space-between"><b>${i+1}. ${esc(it.q)}</b><button class="ghost" data-rmq="${i}">Quitar</button></div>${it.text?`<blockquote>${esc(it.text)}</blockquote>`:''}<div class="row" style="margin-top:4px">${it.o.map((o,j)=>`<span class="opt ${j===it.a?'right':''}">${esc(o)}</span>`).join('')}</div></div>`).join('')}
+ <form class="panel" id="mq"><b>Agregar una pregunta propia</b><input id="qq" required maxlength="200" placeholder="Pregunta" style="width:100%;margin:10px 0">
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">${[0,1,2,3].map(j=>`<label class="chip"><input type="radio" name="qa" value="${j}" ${j?'':'checked'} aria-label="Opción correcta"><input id="qo${j}" maxlength="80" placeholder="Opción ${j+1}${j?'':' (correcta)'}" ${j<2?'required':''} style="flex:1"></label>`).join('')}</div>
+ <p class="note">Marcá con el círculo cuál es la correcta. Mínimo 2 opciones.</p><div class="row"><button class="ghost">Agregar pregunta</button></div></form>
+ <div class="row" style="margin-top:16px"><button class="btn" style="--c:var(--coral)" data-send>Enviar a todo el curso (${n} alumno${n===1?'':'s'})</button><button class="ghost" data-dx>Descartar</button></div>`;
+ main.querySelectorAll('[name=qa]').forEach(r=>r.onchange=()=>main.querySelectorAll('[id^=qo]').forEach((x,j)=>x.placeholder='Opción '+(j+1)+(String(j)===r.value?' (correcta)':'')));
+ $('#mq').onsubmit=e=>{e.preventDefault();const os=[0,1,2,3].map(j=>$('#qo'+j).value.trim());const a=+main.querySelector('[name=qa]:checked').value;if(!os.at(a)){$('#qo'+a).focus();return}const keep=os.map((o,j)=>[o,j]).filter(x=>x[0]);draft.items.push({q:$('#qq').value.trim(),o:keep.map(x=>x[0]),a:keep.findIndex(x=>x[1]===a),h:['Volvé a leer el material.','Buscá la parte que habla de esto.','Descartá las opciones que seguro no son.']});drawDraft()};
+}
+function diagStart(){dq=DIAG.map(c=>{let x;do{x=item(c)}while(x.dev);return x});di=0;dres={};diagQ()}
+function diagQ(){
+ X=dq[di];hint=0;const k=byC[X.sk];
+ main.innerHTML=`<h1>Diagnóstico</h1><div class="prog">${dq.map((_,i)=>`<i class="${i<di?'d':''}"></i>`).join('')}</div>
+ <div class="ex" style="--c:${SUB[k.s].c}"><span class="kind">${SUB[k.s].n} · pregunta ${di+1} de ${dq.length}</span>${X.text?`<div class="text">${esc(X.text)}</div>`:''}<h3>${esc(X.q)}</h3><div class="opts">${X.o.map((o,i)=>`<button data-dg="${i}">${esc(o)}</button>`).join('')}</div><div class="row"><button class="ghost" data-dg="-1">No lo sé todavía</button></div></div>`;
+}
+function diagAns(i){
+ dres[X.sk]=i===X.a;di++;
+ if(di<dq.length)return diagQ();
+ const s=students[me];s.m={};
+ for(const [c,ok] of Object.entries(dres)){s.m[c]=ok?65:15;if(ok)byC[c].p.forEach(p=>{s.m[p]=Math.max(s.m[p]||0,80)})}
+ SK.forEach(k=>{if(!(k.c in s.m)&&!k.p.length)s.m[k.c]=25});
+ s.diag=Date.now();s.hist=(s.hist||[]).concat(Object.entries(dres).map(([sk,ok])=>({t:Date.now(),sk,ok,tipo:'diag'})));
+ save(me);const n=Object.values(dres).filter(Boolean).length;
+ say(`¡Terminaste el diagnóstico! Respondiste bien ${n} de ${dq.length}. Ya armé tu camino de práctica.`,'t');
+ go('inicio');
+}
+function subj(sub,code){
+ const s=students[me];const k=code?byC[code]:nextSkill(s,sub);X=item(k.c);hint=0;
+ main.innerHTML=`<h1 style="color:${SUB[sub].h}">${SUB[sub].n}</h1>
+ <div class="ex" style="--c:${SUB[sub].c}"><span class="kind">${kindOf(X)} · ${k.c} ${esc(k.n)}</span>${X.text?`<div class="text">${esc(X.text)}</div>`:''}<h3>${esc(X.q)}</h3>
+ ${X.dev?`<textarea id="resp" placeholder="Escribí tu respuesta acá…" maxlength="800"></textarea>`:`<div class="opts">${X.o.map((o,i)=>`<button data-op="${i}">${esc(o)}</button>`).join('')}</div>`}
+ <div class="row">${X.dev?'<button class="btn" id="send">Enviar respuesta</button>':''}<button class="ghost" id="hint">Pedir una pista</button><button class="ghost" data-next="${sub}">Siguiente ejercicio</button></div><div class="fb" id="fb" aria-live="polite"></div></div>
+ <h2>Mapa de habilidades</h2><p class="note">Basado en el Diseño Curricular PBA 2018 y los NAP. Una habilidad se desbloquea cuando sus requisitos llegan a 60%.</p><div class="grid">${SK.filter(x=>x.s===sub).map(x=>card(s,x)).join('')}</div>`;
+ $('#hint').onclick=giveHint;
+ const send=$('#send');if(send)send.onclick=()=>correct(sub);
+ history_=[];
+}
+let done=false;
+function answer(i,b){
+ if(done&&X._done)return;const fb=$('#fb');main.querySelectorAll('[data-op]').forEach(x=>x.classList.remove('bad'));
+ if(i===X.a){b.classList.add('ok');X._done=1;fb.style.color='var(--ok)';fb.textContent=hint?'¡Bien! Lo resolviste con ayuda. Sumaste avance.':'¡Muy bien! Sumaste avance en '+X.sk+'.';record(1,X.sk,hint,'mc');confetti()}
+ else{b.classList.add('bad');fb.style.color='var(--coral)';fb.textContent='Casi. Probá de nuevo: Lumi te deja una pista.';if(!X._miss){X._miss=1;record(0,X.sk,hint,'mc')}giveHint()}
+}
+const nOr=t=>(t.match(/[.!?]+/g)||[]).length;
+const CHK={
+ 'LEN-06':[['Empieza con mayúscula',t=>/^[A-ZÁÉÍÓÚÑ¿¡—]/.test(t)],['Termina con punto',t=>/[.!?]$/.test(t)],['Tiene al menos 4 oraciones',t=>nOr(t)>=4],['Usa conectores (un día, de repente, finalmente…)',t=>/un día|de repente|entonces|finalmente|al final|después|luego/i.test(t)],['Cuenta un problema y un final',t=>/perd|busc|encontr|volv|final/i.test(t)]],
+ 'LEN-09x':[['Usa raya de diálogo (—)',t=>/[—–]|^-|\s-\s?[A-Za-zÁ]/.test(t)],['"Hola" con mayúscula',t=>/Hola/.test(t)],['"Martina" con mayúscula',t=>/Martina/.test(t)],['Separa con coma o punto',t=>/[,.]/.test(t)]],
+ 'ING-05':[['Usa "has got"',t=>/has got|'s got/i.test(t)],['Nombra un color en inglés',t=>/black|white|brown|gr[ae]y|red|blue|green|yellow|orange|pink|purple/i.test(t)],['Escribe 2 oraciones',t=>nOr(t)>=2],['Empieza con mayúscula',t=>/^[A-Z]/.test(t)]]};
+const GEN_CHK=[['Empieza con mayúscula',t=>/^[A-ZÁÉÍÓÚÑ¿¡]/.test(t)],['Termina con punto',t=>/[.!?]$/.test(t)],['Escribe al menos 2 oraciones',t=>nOr(t)>=2]];
+const RISK=/me pega|me pegan|me lastim|tengo miedo|me toca|abus|no quiero vivir|me quiero morir|maltrat|me amenaz|me hacen da/i;
+function correct(sub){
+ const v=$('#resp').value.trim(),fb=$('#fb');
+ if(v.length<8){fb.style.color='var(--coral)';fb.textContent='Escribí un poco más así lo puedo revisar.';return}
+ if(X._done)return;
+ if(RISK.test(v))riskAlert('un texto escrito en '+X.sk);
+ if(X.ans!=null){const ok=v.replace(/\D/g,'').includes(String(X.ans));fb.style.color=ok?'var(--ok)':'var(--coral)';fb.textContent=ok?'¡El resultado es correcto! Tu explicación queda para que la vea tu docente.':'El resultado no coincide. Revisá la cuenta y volvé a enviar.';if(ok){X._done=1;confetti();saveText(v)}else if(!X._miss){X._miss=1}record(ok,X.sk,hint,'dev');if(!ok)giveHint();return}
+ const list=(CHK[X.sk]||GEN_CHK).map(([l,f])=>[l,f(v)]),n=list.filter(x=>x[1]).length,ok=n>=Math.ceil(list.length*.75);
+ fb.innerHTML=`<ul class="chk">${list.map(([l,y])=>`<li><b style="background:${y?'var(--ok)':'var(--coral)'}">${y?'✓':'!'}</b>${l}</li>`).join('')}</ul>`;
+ const m=document.createElement('div');m.textContent=ok?'¡Muy bien! Tu texto ya le llegó a tu docente para que lo lea.':'Revisá lo que está en rojo y volvé a enviar.';m.style.color=ok?'var(--ok)':'var(--coral)';fb.append(m);
+ if(ok){X._done=1;confetti();saveText(v)}
+ record(ok,X.sk,hint,'dev');
+}
+function saveText(v){const s=students[me];s.textos=(s.textos||[]).slice(-9);s.textos.push({t:Date.now(),sk:X.sk,q:X.q,txt:v});save(me)}
+function riskAlert(where){if(me)addAlert({id:'a'+Date.now(),aid:me,t:Date.now(),texto:'Revisar en persona '+where+'. Puede contener algo preocupante.'})}
+function nextHint(){if(!X)return 'Elegí una materia y un ejercicio, y te ayudo con pistas.';const t=X.h[Math.min(hint,X.h.length-1)];hint++;const s=students[me];if(s){s.pistas=(s.pistas||0)+1;save(me)}return hint>X.h.length?t+' (Esa fue mi última pista: ¡vos podés!)':t}
+function giveHint(){if(!X)return;openT();say('Necesito una pista','u');say(nextHint(),'t')}
+
+/* ---------- Tutora (sin IA: pistas, explicaciones y ejemplos escritos por docentes) ---------- */
+const EXPL={
+ 'MAT-01':['Los números grandes se leen separando de a 3 cifras desde la derecha. El primer grupo son los miles.','45.302 se lee "cuarenta y cinco mil trescientos dos": 45 mil y 302.'],
+ 'MAT-02':['Cada cifra vale distinto según su lugar: unidad, decena, centena, unidad de mil y decena de mil.','En 52.817 el 5 vale 50.000 y el 2 vale 2.000.'],
+ 'MAT-03':['Sumamos para juntar o agregar; restamos para quitar o buscar cuánto falta.','1.250 + 830: primero 1.000, después 250 + 830 = 1.080. Total: 2.080.'],
+ 'MAT-04':['Multiplicar es sumar varias veces lo mismo. Podés separar el número en partes.','23 × 4 = 20 × 4 + 3 × 4 = 80 + 12 = 92.'],
+ 'MAT-05':['Dividir es repartir en partes iguales. Buscá qué número por el divisor da el total.','72 ÷ 3: 60 ÷ 3 = 20 y 12 ÷ 3 = 4, entonces 24.'],
+ 'MAT-06':['Los múltiplos de un número son los resultados de su tabla.','Múltiplos de 4: 4, 8, 12, 16, 20… El 18 no es múltiplo de 4 porque sobra 2.'],
+ 'MAT-07':['Una fracción indica en cuántas partes iguales se divide algo.','Un cuarto de 20 es 20 ÷ 4 = 5.'],
+ 'MAT-08':['La coma separa los pesos de los centavos. 100 centavos son 1 peso.','$ 2,50 + $ 1,75: 2 + 1 = 3 pesos y 50 + 75 = 125 centavos = 1,25. Total $ 4,25.'],
+ 'MAT-09':['Las figuras se reconocen por sus lados y sus ángulos.','El cuadrado y el rectángulo tienen 4 ángulos rectos; solo el cuadrado tiene los 4 lados iguales.'],
+ 'MAT-10':['1 hora = 60 minutos. 1 metro = 100 centímetros. 1 kilo = 1.000 gramos.','2 horas = 60 + 60 = 120 minutos.'],
+ 'LEN-01':['Para encontrar un dato, buscá en el texto palabras de la pregunta.','Si preguntan "¿cuántos?", buscá un número.'],
+ 'LEN-02':['Un cuento tiene inicio (quién y dónde), conflicto (el problema) y desenlace (cómo termina).','En Caperucita: el conflicto es el lobo; el desenlace, cuando la rescatan.'],
+ 'LEN-03':['Los mitos y leyendas explican el origen de algo de la naturaleza o de una costumbre.','La leyenda del ceibo explica el origen de esa flor.'],
+ 'LEN-04':['El tema central es de qué trata todo el texto, no un detalle.','Si todas las oraciones hablan de abejas y plantas, el tema es la relación entre ellas.'],
+ 'LEN-05':['Inferir es descubrir algo que el texto no dice, uniendo pistas.','"Entró con el paraguas mojado": no dice que llueve, pero lo podemos inferir.'],
+ 'LEN-06':['Antes de escribir, planificá: personaje, problema y final. Después revisá.','"Un día, Toby se perdió en la plaza. Buscó a su dueña por todos lados…"'],
+ 'LEN-07':['Sustantivo: nombra. Adjetivo: dice cómo es. Verbo: dice qué hace.','"El perro (sustantivo) grande (adjetivo) corre (verbo)."'],
+ 'LEN-08':['Algunas palabras se aprenden con familias: bici, bicicleta, biciclo.','"Vaca" va con v; "barco" con b. Si dudás, buscá en el diccionario.'],
+ 'LEN-09':['El diálogo se escribe con raya (—) al empezar a hablar el personaje.','—Hola, abuela —dijo Martina.'],
+ 'ING-01':['Para presentarte: "Hello! My name is…" o "I\'m…".','"Hi! I\'m Sofi. I\'m nine."'],
+ 'ING-02':['Del 13 al 19 terminan en -teen; las decenas en -ty.','13 thirteen, 30 thirty. Red = rojo, blue = azul.'],
+ 'ING-03':['Family: mother, father, sister, brother, grandmother.','"This is my brother. His name is Juan."'],
+ 'ING-04':['Verb to be: I am, you are, he/she/it is, we/they are.','"She is my teacher." "They are happy."'],
+ 'ING-05':['Have got sirve para decir lo que alguien tiene: I have got / she has got.','"My cat has got green eyes."'],
+ 'ING-06':['Can = puede; can\'t = no puede.','"I can swim. I can\'t fly."'],
+ 'ING-07':['Rutinas: get up, have breakfast, go to school. La hora: "at seven o\'clock".','"I go to school at eight o\'clock."'],
+ 'ING-08':['Leé la pregunta primero y buscá la palabra clave en el texto.','"How old is Lucy?" → buscá un número cerca de "Lucy".']};
+function say(t,w){const d=document.createElement('div');d.className='m '+w;d.textContent=t;chat.append(d);chat.scrollTop=chat.scrollHeight;return d}
+const cur=()=>X?EXPL[X.sk]:null;
+const ACT={
+ 'Dame una pista':()=>nextHint(),
+ 'Explicame el tema':()=>cur()?cur()[0]:'Elegí un ejercicio y te explico el tema.',
+ 'Mostrame un ejemplo':()=>cur()?'Mirá este ejemplo parecido: '+cur()[1]:'Elegí un ejercicio y te muestro un ejemplo.',
+ 'No entiendo la consigna':()=>X?'Leé despacio. Lo que te preguntan es: "'+X.q+'". Lo demás son datos. ¿Qué tenés que encontrar?':'Primero elegí un ejercicio.'};
+const FAQ=[
+ [/respuesta|resultado|decime cu|cu[aá]l es/i,()=>'¡Eso lo descubrís vos! Te ayudo: '+nextHint()],
+ [/no entiendo|consigna|qu[eé] (hay|tengo) que/i,ACT['No entiendo la consigna']],
+ [/pista|ayuda|no (me )?sale|trab|dif[ií]cil/i,ACT['Dame una pista']],
+ [/ejemplo/i,ACT['Mostrame un ejemplo']],
+ [/explic|qu[eé] (es|significa)|tema|c[oó]mo se/i,ACT['Explicame el tema']],
+ [/gracias/i,()=>'¡De nada! Seguí así, vas muy bien.'],
+ [/hola|buen(os|as)/i,()=>'¡Hola! ¿En qué te ayudo? Podés tocar uno de los botones de abajo.']];
+$('#quick').innerHTML=Object.keys(ACT).map(q=>`<button type="button">${q}</button>`).join('');
+$('#quick').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
+$('#ask').onsubmit=e=>{e.preventDefault();const v=$('#q').value.trim();if(v){$('#q').value='';ask(v)}};
+function ask(q){
+ say(q,'u');
+ if(RISK.test(q)){riskAlert('un mensaje enviado a la tutora');say('Gracias por contármelo. Eso es muy importante: contáselo hoy a tu maestra o a un adulto de confianza. Ellos te pueden ayudar. También podés llamar gratis a la Línea 102.','t');return}
+ const f=ACT[q]||(FAQ.find(([r])=>r.test(q))||[])[1];
+ say(f?f():'No estoy segura de entenderte. Probá con uno de los botones: pista, explicación o ejemplo.','t');
+}
+const T=$('#tutor');function openT(){T.classList.add('open')}
+$('#fab').onclick=openT;$('#close').onclick=()=>T.classList.remove('open');
+
+/* ---------- Panel docente ---------- */
+const heatC=v=>v>=80?'#7fd8a6':v>=60?'#c9ec8f':v>=40?'#ffe08a':v>0?'#ffb3a8':'var(--line)';
+function curso(){
+ const l=CS();const C=cursos[cId];const al=alerts.filter(a=>students[a.aid]&&students[a.aid].curso===cId);const act=l.filter(([,s])=>s.ult&&Date.now()-s.ult<7*864e5).length;
+ const risk=l.filter(([,s])=>s.diag&&Object.keys(SUB).some(k=>avgS(s,k)<40));
+ const pend=l.reduce((a,[,s])=>a+(s.textos||[]).filter(t=>!t.rev).length,0);
+ main.innerHTML=`<section class="hero" style="background:#9ee6d6">${LUMI}<div><span class="bubble">¡Buen día, profe!</span><h1>Así viene ${esc(curLabel())}</h1>${C.escuela?`<p style="margin:0">${esc(C.escuela)}</p>`:''}<p>${pend?`Tenés ${pend} texto${pend>1?'s':''} esperando tu lectura.`:'No hay textos pendientes. ¡Todo al día!'}</p><div class="row">${pend?'<button class="btn" style="--c:#1d2340" data-go="textos">Leer textos</button>':''}<button class="btn" style="--c:#12a594" data-go="cursos">Mis cursos (${myCursos().length})</button></div></div></section>
+ <div class="kpis"><div class="kpi"><b>${l.length}</b><span>alumnos</span></div><div class="kpi"><b>${act}</b><span>practicaron esta semana</span></div><div class="kpi"><b style="color:var(--coral)">${risk.length}</b><span>necesitan apoyo</span></div><div class="kpi"><b>${al.length}</b><span>alertas para revisar</span></div></div>
+ <h2>Alumnos</h2><div class="share"><div><small>Código del curso</small><b class="code">${fmtCode(C.codigo)}</b></div><div style="flex:1;min-width:220px"><small>Enlace para compartir con los alumnos (entra directo a este curso):</small><code>${esc(courseLink(cId))}</code></div><button class="btn" data-copysite>Copiar enlace</button><button class="ghost" data-newcode>Cambiar código</button><div class="cf" id="cf-code" hidden style="flex-basis:100%;color:#1d2340"></div></div><div class="list">${l.sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre)).map(([id,s])=>`<div class="st"><div class="n">${esc(s.nombre)}<small>${s.diag?'Última práctica: '+(s.ult?new Date(s.ult).toLocaleDateString('es-AR'):'—'):'Sin diagnóstico'}</small></div>${Object.keys(SUB).map(k=>{const a=avgS(s,k);return `<div style="--c:${SUB[k].c}"><small>${SUB[k].n.split(' ')[0]} ${a}%</small><div class="bar"><i style="width:${a}%"></i></div></div>`}).join('')}<div class="row" style="margin:0;justify-content:flex-end"><button class="ghost" data-al="${id}">Ver</button><button class="ghost" data-del="${id}" aria-label="Eliminar a ${esc(s.nombre)}">Eliminar</button></div><div class="acc">${s.tiene_clave?'Clave creada':'Todavía no creó su clave'}${s.tiene_clave?`<button class="link" data-rst="${id}">Resetear clave</button>`:''}</div><div class="cf" id="cf-${id}" hidden></div></div>`).join('')||'<div class="fbk">Todavía no hay alumnos. Escribí sus nombres acá abajo, separados por punto y coma.</div>'}</div>
+ <form class="row" id="add"><input id="nn" placeholder="Nombres separados por ; (ej. Juan; Pedro; Santiago)" maxlength="1000" required style="flex:1"><button class="btn">Agregar alumnos</button></form><div class="fb" id="addE"></div>
+ <p class="note">Para cuidar la privacidad conviene usar solo nombre o un apodo, sin apellido. Cada alumno toca su nombre en la pantalla de ingreso y la primera vez crea su clave de 4 números. Si se la olvida, tocá "Resetear clave" y va a poder crear una nueva.</p>`;
+ $('#add').onsubmit=e=>{e.preventDefault();const ns=$('#nn').value.split(/[;,\n]+/).map(x=>x.trim().replace(/\s+/g,' ').slice(0,40).split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ')).filter(Boolean);if(!ns.length)return;
+  busy($('#add .btn'),async()=>{const r=await api('alumnos_agregar',{p_token:tok,p_curso:cId,p_nombres:ns});await loadCourse(cId);curso();const E=$('#addE');E.style.color='var(--ink)';
+   E.textContent=r.error?'Podés agregar hasta 60 nombres por vez.':(r.agregados.length?`Agregué ${r.agregados.length}: ${r.agregados.join(', ')}.`:'')+(r.repetidos.length?` Ya estaban: ${r.repetidos.join(', ')}. Si son dos alumnos distintos, agregá una inicial (ej. Juan P.).`:'')})};
+}
+function showCf(id,kind){const b=$('#cf-'+id);if(!b)return;const s=students[id];b.hidden=false;
+ if(kind==='del'){b.innerHTML=`<b>¿Eliminar a ${esc(s.nombre)}?</b> Se borra su avance y no se puede deshacer.<div class="row"><button class="btn" style="--c:var(--coral)" data-delok="${id}">Sí, eliminar</button><button class="ghost" data-cfx="${id}">Cancelar</button></div>`;return}
+ if(kind==='rst'){b.innerHTML=`<b>¿Resetear la clave de ${esc(s.nombre)}?</b> La próxima vez que entre va a crear una clave nueva. Su avance no se pierde.<div class="row"><button class="btn" data-rstok="${id}">Sí, resetear</button><button class="ghost" data-cfx="${id}">Cancelar</button></div>`}}
+const FUENTES=[
+ ['Diseño Curricular para la Educación Primaria (PBA, 2018)','DGCyE · primer y segundo ciclo. Documento principal del mapa de habilidades.','http://servicios.abc.gov.ar/lainstitucion/organismos/consejogeneral/disenioscurriculares/primaria/2018/dis-curricular-PBA-completo.pdf'],
+ ['Diseño Curricular PBA 2018 (copia UNLP)','Misma versión, alojada por la Universidad Nacional de La Plata.','https://www4.fba.unlp.edu.ar/fundamentostem/wp-content/uploads/sites/16/2023/06/2018-Diseno-Curricular-para-la-Educacion-Primaria-completo.pdf'],
+ ['Diseño Curricular para el Segundo Ciclo (Res. 3160/07)','DGCyE · versión anterior del segundo ciclo (4° a 6°).','http://servicios.abc.gov.ar/lainstitucion/organismos/consejogeneral/disenioscurriculares/documentosdescarga/diseniocurricularparaeducacionprimaria2ciclo.pdf'],
+ ['Núcleos de Aprendizaje Prioritarios (NAP) · Segundo ciclo','Ministerio de Educación de la Nación · contenidos mínimos para todo el país.','https://siteal.iiep.unesco.org/sites/default/files/sit_accion_files/nap_educacion_primaria_segundo_ciclo.pdf'],
+ ['Educación primaria en la Provincia de Buenos Aires 2007-2021','DGCyE · informe sobre el nivel y la revisión curricular 2016-2017.','https://abc.gob.ar/secretarias/sites/default/files/2023-03/EDUCACI%C3%93N%20PRIMARIA%20EN%20LA%20PROVINCIA%20DE%20BUENOS%20AIRES%202007-2021.pdf']];
+function fuentes(){main.innerHTML=`<h1>Fuentes</h1><p>Documentos oficiales usados para armar el mapa de habilidades y los contenidos de 4° grado. Se abren en una pestaña nueva.</p><div class="list">${FUENTES.map(([t,d,u])=>`<a class="src" href="${u}" target="_blank" rel="noopener"><b>${t}</b><span>${d}</span><small>${u.replace(/^https?:\/\//,'').split('/')[0]} · PDF</small></a>`).join('')}</div><p class="note">Inglés sigue los NAP de Lenguas Extranjeras y el enfoque del diseño provincial; los ejercicios son propios.</p>`}
+function textos(){
+ const l=[];CS().forEach(([id,s])=>(s.textos||[]).forEach((t,i)=>{if(!t.rev)l.push({id,s,t,i})}));
+ main.innerHTML=`<h1>Textos para leer</h1><p>Lo que escribieron tus alumnos. La app ya revisó lo básico (mayúsculas, puntos, consigna); tu mirada le da el cierre.</p>
+ ${l.map(({id,s,t,i})=>`<div class="tx"><b>${esc(s.nombre)}</b> · ${t.sk} · ${new Date(t.t).toLocaleDateString('es-AR')}<p class="note">${esc(t.q)}</p><blockquote>${esc(t.txt)}</blockquote><div class="row"><input id="c-${id}-${i}" placeholder="Un comentario corto (opcional)" maxlength="140" style="flex:1"><button class="btn" style="--c:var(--ok)" data-rv="${id}:${i}:1">Bien logrado</button><button class="ghost" data-rv="${id}:${i}:0">A mejorar</button></div></div>`).join('')||'<div class="fbk">¡No hay textos pendientes!</div>'}`;
+}
+function mapa(){
+ const l=CS().sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre));
+ main.innerHTML=`<h1>Mapa de calor por habilidad</h1><p>Cada fila es un alumno y cada columna una habilidad. Así se ve qué temas conviene retomar con todo el grupo.</p>
+ ${Object.keys(SUB).map(k=>{const sk=SK.filter(x=>x.s===k);const dl=l.filter(([,s])=>s.diag);const weak=sk.map(x=>({x,a:dl.length?Math.round(dl.reduce((t,[,s])=>t+sc(s,x.c),0)/dl.length):0})).filter(o=>o.a<50&&dl.length).sort((a,b)=>a.a-b.a).slice(0,2);
+  return `<h2 style="color:${SUB[k].h}">${SUB[k].n}</h2>${weak.length?`<p class="note">Para retomar en clase: ${weak.map(o=>esc(o.x.n)+' ('+o.a+'% promedio)').join(', ')}.</p>`:''}<div class="heat"><table><thead><tr><th></th>${sk.map(x=>`<th title="${esc(x.n)}">${x.c}</th>`).join('')}</tr></thead><tbody>${l.map(([id,s])=>`<tr><th><button data-al="${id}">${esc(s.nombre)}</button></th>${sk.map(x=>{const v=sc(s,x.c);return `<td style="background:${heatC(v)}" title="${esc(s.nombre)} · ${x.c}: ${v}%">${v||''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}).join('')}
+ <div class="legend"><span><i class="dot" style="background:#7fd8a6"></i>Dominada (80+)</span><span><i class="dot" style="background:#c9ec8f"></i>Bien (60-79)</span><span><i class="dot" style="background:#ffe08a"></i>En proceso (40-59)</span><span><i class="dot" style="background:#ffb3a8"></i>Necesita apoyo</span></div>`;
+}
+function alertas(){
+ const l=CS();
+ const stuck=[];l.forEach(([id,s])=>{const h=(s.hist||[]).filter(e=>e.tipo!=='diag');SK.forEach(k=>{const e=h.filter(x=>x.sk===k.c).slice(-4);if(e.length>=3&&e.filter(x=>!x.ok).length>=3)stuck.push([id,s,k])})});
+ main.innerHTML=`<h1>Alertas</h1>
+ <h2>Avisos de la tutora</h2><p class="note">Lumi avisa cuando un mensaje o un texto de un alumno conviene revisarlo en persona. No se guarda el mensaje, solo el aviso.</p>
+ ${alerts.filter(a=>students[a.aid]&&students[a.aid].curso===cId).slice().reverse().map(a=>`<div class="alert"><b>${esc(students[a.aid]?.nombre||'Alumno')}</b> · ${new Date(a.t).toLocaleString('es-AR')}<br>${esc(a.texto)}</div>`).join('')||'<p>Sin avisos.</p>'}
+ <h2>Trabados en una habilidad</h2><p class="note">Alumnos con 3 o más errores en sus últimos intentos de una misma habilidad.</p>
+ ${stuck.map(([id,s,k])=>`<div class="alert" style="border-color:var(--sun)"><b>${esc(s.nombre)}</b> · ${k.c} ${esc(k.n)}</div>`).join('')||'<p>Nadie trabado por ahora.</p>'}
+ <h2>Sin diagnóstico</h2><p>${l.filter(([,s])=>!s.diag).map(([,s])=>esc(s.nombre)).join(', ')||'Todos lo hicieron.'}</p>`;
+}
+function alumno(id){
+ const s=students[id];const h=(s.hist||[]).slice(-12).reverse();
+ main.innerHTML=`<button class="ghost" data-go="curso">← Volver al curso</button><h1 style="margin-top:14px">${esc(s.nombre)}</h1>
+ <div class="kpis">${Object.keys(SUB).map(k=>`<div class="kpi" style="--c:${SUB[k].c}"><b style="color:${SUB[k].c}">${avgS(s,k)}%</b><span>${SUB[k].n}</span></div>`).join('')}<div class="kpi"><b>${s.pistas||0}</b><span>pistas pedidas</span></div></div>
+ <h2>Actividad reciente</h2><div class="panel">${h.map(e=>`<div class="row" style="margin:4px 0"><span class="dot" style="background:${e.ok?'var(--ok)':'var(--coral)'}"></span>${new Date(e.t).toLocaleDateString('es-AR')} · ${e.sk} ${esc(byC[e.sk]?.n||'')} · ${e.ok?'bien':'a revisar'}${e.h?' (con pistas)':''}</div>`).join('')||'Sin actividad.'}</div>
+ <h2>Habilidades</h2><div class="grid">${SK.map(k=>card(s,k)).join('')}</div>`;
+}
+
+/* ---------- Navegación ---------- */
+function go(id){
+ view=id;X=null;
+ if(role==='doc'){({curso,mapa,alertas,textos,fuentes,material,cursos:misCursos}[id]||curso)()}
+ else if(!me)return login();
+ else if(SUB[id])subj(id);else{view='inicio';home();seen()}
+ mark();window.scrollTo(0,0);
+}
+async function refresh(){
+ if(document.hidden||!tok)return;const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select'))return;
+ try{
+  if(role==='doc'&&cId&&['curso','mapa','alertas','textos'].includes(view)){const v=view;await loadCourse(cId);if(view===v)go(v)}
+  else if(role==='al'&&view==='inicio'){const d=await api('alumno_estado',{p_token:tok});tareas={};d.tareas.forEach(t=>{tareas[t.id]=t});const s=students[me],rs=d.alumno.estado.textos||[];(s.textos||[]).forEach(t=>{const r=rs.find(x=>x.t===t.t);if(r&&r.rev&&!t.rev)t.rev=r.rev});if(view==='inicio')home()}
+ }catch(e){}
+}
+setInterval(refresh,60000);
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.go)go(d.go);
+
+ else if(d.del)showCf(d.del,'del');
+ else if(d.cur)busy(t,async()=>{await loadCourse(d.cur);navHTML();go('curso')});
+ else if(d.cedit)cursoSetup(d.cedit,false);
+ else if(t.hasAttribute('data-cnew'))cursoSetup(null,false);
+ else if(t.hasAttribute('data-signup'))signup();
+ else if(t.hasAttribute('data-retry'))login();
+ else if(t.hasAttribute('data-chc')){setK('lumi-curso','');gate=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(err){}login()}
+ else if(t.hasAttribute('data-newcode')){const b=$('#cf-code');b.hidden=false;b.innerHTML=`<b>¿Cambiar el código?</b> El código y el enlace actuales dejan de funcionar; vas a tener que pasarles el nuevo a tus alumnos. Sus claves y su avance no cambian.<div class="row"><button class="btn" style="--c:var(--coral)" data-codeok>Sí, cambiar</button><button class="ghost" data-codex>Cancelar</button></div>`}
+ else if(t.hasAttribute('data-codeok'))busy(t,async()=>{cursos[cId].codigo=await api('curso_cambiar_codigo',{p_token:tok,p_curso:cId});curso()});
+ else if(t.hasAttribute('data-codex'))$('#cf-code').hidden=true;
+ else if(d.tarea)tarea(d.tarea);
+ else if(d.ta!=null)ansT(+d.ta,t);
+ else if(d.tnext){tq.i++;if(tq.i>=tareas[tq.id].items.length)finT();drawT()}
+ else if(t.hasAttribute('data-tfin')){finT();go('inicio')}
+ else if(d.rmq!=null){draft.items.splice(+d.rmq,1);drawDraft()}
+ else if(t.hasAttribute('data-dx')){draft=null;material()}
+ else if(t.hasAttribute('data-send')){if(!draft.titulo){$('#mt').focus();return}busy(t,async()=>{const r=await api('tarea_crear',{p_token:tok,p_curso:cId,p_titulo:draft.titulo,p_datos:{tipo:draft.tipo,url:draft.url,archivo:draft.archivo,texto:draft.texto,items:draft.items}});if(r.error){toast('La tarea es demasiado grande. Quitá algunas preguntas o usá un texto más corto.');return}tareas[r.id]=r;draft=null;material();confetti()})}
+ else if(d.tdel){const b=$('#tc-'+d.tdel);b.hidden=false;b.innerHTML=`<b>¿Borrar esta tarea?</b> Desaparece para todos los alumnos.<div class="row"><button class="btn" style="--c:var(--coral)" data-tdok="${d.tdel}">Sí, borrar</button><button class="ghost" data-tcx="${d.tdel}">Cancelar</button></div>`}
+ else if(d.tdok)busy(t,async()=>{await api('tarea_borrar',{p_token:tok,p_tarea:d.tdok});delete tareas[d.tdok];material()});
+ else if(d.tcx){$('#tc-'+d.tcx).hidden=true}
+ else if(d.delok)busy(t,async()=>{await api('alumno_eliminar',{p_token:tok,p_alumno:d.delok});delete students[d.delok];alerts=alerts.filter(a=>a.aid!==d.delok);curso()});
+ else if(d.cfx){const b=$('#cf-'+d.cfx);if(b)b.hidden=true}
+ else if(d.rst)showCf(d.rst,'rst');
+ else if(d.rstok)busy(t,async()=>{await api('alumno_resetear_clave',{p_token:tok,p_alumno:d.rstok});students[d.rstok].tiene_clave=false;curso()});
+ else if(t.hasAttribute('data-copysite')){try{navigator.clipboard.writeText(courseLink(cId)).then(()=>{t.textContent='¡Copiado!'},()=>{t.textContent='Copialo a mano'})}catch(err){t.textContent='Copialo a mano'}}
+ else if(d.pk)pinScreen(d.pk);
+ else if(t.hasAttribute('data-back'))login();
+ else if(t.hasAttribute('data-out')){const k=tok,wasDoc=role==='doc';(role==='al'?flush():Promise.resolve()).then(()=>{api('salir',{p_token:k}).catch(()=>{});tok='';ssSet(null);if(wasDoc){cursos={};try{history.replaceState(null,'',location.pathname+location.search)}catch(err){}}login()})}
+ else if(t.hasAttribute('data-diag'))diagStart();
+ else if(d.dg!=null)diagAns(+d.dg);
+ else if(d.op!=null)answer(+d.op,t);
+ else if(d.next)subj(d.next);
+ else if(d.al){view='alumno';alumno(d.al)}
+ else if(d.rv){const [id,i,ok]=d.rv.split(':');const s=students[id],tx=s.textos[+i],c=(($('#c-'+id+'-'+i)||{}).value||'').trim();busy(t,async()=>{await api('texto_revisar',{p_token:tok,p_alumno:id,p_t:tx.t,p_ok:ok==='1',p_comentario:c});tx.rev={ok:ok==='1',c,t:Date.now()};textos()})}
+ else if(d.sk&&role==='al'){const k=byC[d.sk];if(unlocked(students[me],k)){view=k.s;subj(k.s,k.c);mark()}else{openT();say(`"${k.n}" se desbloquea cuando llegues a 60% en ${k.p.join(' y ')}.`,'t')}}
+});
+
+/* ---------- Arranque ---------- */
+addEventListener('hashchange',()=>{if(!role)login()});
+(async()=>{
+ const ses=ssGet();
+ if(ses&&ses.tok&&CFG.supabaseUrl){tok=ses.tok;try{if(ses.rol==='doc')return await enterDocente();if(ses.rol==='al')return await enterStudent()}catch(e){ssSet(null);tok='';role=null}}
+ login();
+})();
+}
+</script>
+</body>
+</html>
