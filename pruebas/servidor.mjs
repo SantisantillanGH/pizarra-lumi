@@ -9,8 +9,11 @@ http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname.startsWith('/rest/v1/')) {
     const cuerpo = await new Promise(ok => { let b = ''; req.on('data', c => b += c); req.on('end', () => ok(b)); });
-    const r = await fetch(PGRST + u.pathname.slice(8) + u.search, { method: req.method, headers: { 'Content-Type': 'application/json' }, body: req.method === 'GET' ? undefined : cuerpo });
-    res.writeHead(r.status, { 'Content-Type': r.headers.get('content-type') || 'application/json' }); res.end(await r.text()); return;
+    try {
+      const r = await fetch(PGRST + u.pathname.slice(8) + u.search, { method: req.method, headers: { 'Content-Type': 'application/json' }, body: req.method === 'GET' ? undefined : cuerpo });
+      res.writeHead(r.status, { 'Content-Type': r.headers.get('content-type') || 'application/json' }); res.end(await r.text());
+    } catch (e) { res.writeHead(502); res.end(JSON.stringify({ message: 'sin_base' })); }
+    return;
   }
   const f = path.join(RAIZ, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname));
   if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('no'); return; }

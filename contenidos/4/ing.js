@@ -21,6 +21,9 @@ LUMI.contenido(4,'ing',({R,pick,mix,fmt,mc,near,enNum,nOr})=>({
   '4-ING-07':()=>{const h=R(1,12),half=Math.random()<.5,f=n=>enNum(n),tm=(x,m)=>`${x}:${m?'30':'00'}`;return mc(half?`What time is it? It's half past ${f(h)}.`:`What time is it? It's ${f(h)} o'clock.`,tm(h,half),[tm(h,!half),tm(h%12+1,half),tm(h===1?12:h-1,!half)],['O\'clock = en punto. Half past = y media.',`${f(h)} es el número ${h}.`,'Buscá la hora que tenga ese número y esos minutos.'])}},
  banco:{
   '4-ING-01':[
+   {"q":"Complete: \"Nice to ___ you!\"","o":["meet","name","old","see you"],"a":0,"h":["Se dice cuando conocés a alguien.","\"Nice to meet you\" = Encantado de conocerte.","Meet = conocer."]},
+   {"q":"\"Goodbye!\" se usa para…","o":["Saludar al llegar","Despedirse","Pedir algo","Agradecer"],"a":1,"h":["\"Bye\" está dentro de la palabra.","Se dice al irse.","\"Hello\" es para llegar."]},
+   {"q":"\"How are you?\" — Elegí la respuesta.","o":["I'm ten.","I'm fine, thank you.","My name is Leo.","Goodbye."],"a":1,"h":["Te preguntan cómo estás.","Fine = bien.","Thank you = gracias."]},
    {"q":"Choose the correct answer: \"What's your name?\"","o":["I'm fine","My name is Ana","I'm nine","Goodbye"],"a":1,"h":["\"Name\" significa nombre.","La pregunta es \"¿Cómo te llamás?\".","Buscá la respuesta que dice un nombre."]},
    {"q":"\"Good morning!\" se usa…","o":["A la noche","A la mañana","Para despedirse","Para preguntar el nombre"],"a":1,"h":["\"Morning\" es mañana.","\"Good night\" es para la noche.","Es un saludo."]},
    {"q":"Complete: \"How old ___ you?\"","o":["is","are","am","be"],"a":1,"h":["Con \"you\" usamos \"are\".","I am, you are…","La pregunta es \"¿cuántos años tenés?\"."]}],
@@ -50,6 +53,8 @@ LUMI.contenido(4,'ing',({R,pick,mix,fmt,mc,near,enNum,nOr})=>({
    {"q":"\"I have breakfast\" means…","o":["Ceno","Desayuno","Almuerzo","Duermo"],"a":1,"h":["Breakfast es la primera comida del día.","Lunch = almuerzo, dinner = cena.","\"Have breakfast\" = desayunar."]},
    {"q":"What time is it? It's half past four.","o":["4:00","4:30","4:15","5:30"],"a":1,"h":["\"Half\" es media.","\"Past four\" = después de las cuatro.","Cuatro y media."]}],
   '4-ING-08':[
+   {"text":"Hello! I'm Mia. I'm nine. My favourite animal is the horse. I've got a horse called Star. It is white and very fast.","q":"What is the horse's name?","o":["Mia","Star","White","Fast"],"a":1,"h":["Buscá \"called\".","Called = llamado.","Es un nombre con mayúscula."]},
+   {"text":"It's Saturday. Tom and his dad are at the park. Tom can ride a bike. His dad can't ride a bike, but he can run.","q":"Who can't ride a bike?","o":["Tom","Tom's dad","Tom's mum","Nobody"],"a":1,"h":["Buscá \"can't\".","Can't = no puede.","Mirá quién está antes de \"can't\"."]},
    {"text":"Hi! I'm Lucy. I'm ten. I've got a brother, Sam. We live in a small house with a big garden and two cats.","q":"How many cats have they got?","o":["One","Two","Three","None"],"a":1,"h":["Buscá la palabra \"cats\".","Mirá el número que está antes.","Two = 2."]},
    {"text":"This is Max. He is a dog. He is brown and white. He can run very fast but he can't swim.","q":"What colour is Max?","o":["Black","Brown and white","Grey","Yellow"],"a":1,"h":["Buscá la palabra \"colour\" o colores.","Leé la tercera oración.","Brown = marrón, white = blanco."]},
    {"text":"My name is Ana. I live in Buenos Aires. I go to school at eight o'clock. My favourite subject is Maths.","q":"What is Ana's favourite subject?","o":["English","Maths","Art","Music"],"a":1,"h":["Buscá \"favourite subject\".","Subject = materia.","Leé la última oración."]}]},

@@ -53,7 +53,7 @@ const shot = (p, n) => p.screenshot({ path: OUT + n + '.png', fullPage: true });
   await d.fill('#nn', 'Dani'); await d.click('#add .btn'); await d.waitForSelector('.st >> text=Dani');
   const cod3 = (await d.locator('.code').innerText()).replace('-', '');
   check(true, 'alumno Dani agregado a 3° A (código ' + cod3 + ')');
-  await d.click('[data-go=mapa]'); await d.waitForSelector('text=están en preparación');
+  await d.click('[data-go=mapa]'); await d.waitForSelector('h1:has-text("Mapa de calor")');
   check(!(await d.locator('h2', { hasText: 'Inglés' }).count()), 'el mapa de 3° A no muestra Inglés');
   // ---- Alumna de 4° (v1) en celular ----
   console.log('Alumna de 4° (celular)');
@@ -77,7 +77,7 @@ const shot = (p, n) => p.screenshot({ path: OUT + n + '.png', fullPage: true });
   const b = await abrir(browser, { ...devices['iPhone 13'] });
   await b.goto(APP + '#curso-' + cod3);
   await b.click('[data-pk] >> text=Dani'); await b.fill('#p1', '2468'); await b.fill('#p2', '2468'); await b.click('#fPin .btn');
-  await b.waitForSelector('text=Estoy preparando tus ejercicios de 3° grado');
+  await b.waitForSelector('text=Empecemos conociéndonos');
   check(await b.locator('nav [data-go=ing]').count() === 0, 'en 3° (sin Inglés) no aparece Inglés');
   await shot(b, 'a6-alumno-3-celular');
   await browser.close();

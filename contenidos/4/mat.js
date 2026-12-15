@@ -31,6 +31,8 @@ LUMI.contenido(4,'mat',({R,pick,mix,fmt,mc,near,enNum,nOr})=>({
   const w=R(2,6);return mc(`Faltan ${w} semanas para las vacaciones. ¿Cuántos días son?`,w*7,[w*5,w*10,w*7+1],['¿Cuántos días tiene una semana?','Una semana tiene 7 días.','Multiplicá las semanas por 7.'])}},
  banco:{
   '4-MAT-09':[
+   {"q":"¿Cuántos vértices (puntas) tiene un triángulo?","o":["2","3","4","6"],"a":1,"h":["Los vértices son las puntas donde se juntan dos lados.","Dibujá un triángulo y marcá las puntas.","Tiene tantos vértices como lados."]},
+   {"q":"Un ángulo recto mide…","o":["45°","90°","180°","360°"],"a":1,"h":["Es el ángulo de la esquina de una hoja.","Una vuelta entera son 360°.","Un ángulo recto es un cuarto de vuelta."]},
    {"q":"¿Qué figura tiene 4 lados iguales y 4 ángulos rectos?","o":["Rectángulo","Cuadrado","Rombo","Trapecio"],"a":1,"h":["Pensá en las dos condiciones: lados iguales y ángulos rectos.","El rectángulo tiene ángulos rectos, pero ¿sus lados son todos iguales?","El rombo tiene lados iguales, pero ¿ángulos rectos?"]},
    {"q":"En una circunferencia, el segmento que va del centro a cualquier punto del borde se llama…","o":["Diámetro","Radio","Cuerda","Arco"],"a":1,"h":["Hay uno que pasa por el centro de lado a lado y otro que es la mitad.","El diámetro cruza toda la circunferencia.","Buscá el que va solo del centro al borde."]},
    {"q":"¿Cuántos lados tiene un hexágono?","o":["5","6","8","4"],"a":1,"h":["\"Hexa\" quiere decir seis.","Pentágono tiene 5, octógono 8.","Contá los lados de una celda de panal de abejas."]},

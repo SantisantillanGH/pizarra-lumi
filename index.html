@@ -202,7 +202,7 @@ button:disabled{opacity:.6;cursor:wait}
 const SUB={mat:{n:'Matemática',c:'var(--mat)',h:'#9fc0ff'},len:{n:'Prácticas del Lenguaje',c:'var(--len)',h:'#ffb0b2'},ing:{n:'Inglés',c:'var(--ing)',h:'#c8b4ff'}};
 const GRADOS=[3,4,5,6];
 // Materias con contenidos cargados en la carpeta contenidos/ para cada grado.
-const HAY={3:[],4:['mat','len','ing'],5:[],6:[]};
+const HAY={3:['mat','len','ing'],4:['mat','len','ing'],5:['mat','len','ing'],6:['mat','len','ing']};
 const CV='2.0';
 let SK=[],DIAG=[],MATS=['mat','len','ing'],GRADO=4;
 const byC={},GEN={},BANK={},EXPL={},CHK={},REG={},CARGA={};
@@ -288,7 +288,11 @@ const weakPin=p=>/^(\d)\1{3}$|^1234$|^4321$/.test(p);
 const TURNOS=['Mañana','Tarde','Vespertino','Jornada completa'];
 const curLabel=(cid=cId)=>{const c=cursos[cid];if(!c)return '';return `${c.grado||4}° ${c.div} · ${c.turno==='Jornada completa'?'Jornada completa':'Turno '+c.turno.toLowerCase()}`};
 const sc=(s,c)=>(s.m||{})[c]||0;
-const unlocked=(s,k)=>k.p.every(p=>sc(s,p)>=60);
+const prevG=(k,p)=>byC[p]&&byC[p].g<k.g;
+const unlocked=(s,k)=>k.g<GRADO||k.p.every(p=>prevG(k,p)||sc(s,p)>=60);
+// Repaso: habilidades del grado anterior en las que se apoya una habilidad que al alumno le cuesta.
+const intentos=(s,c)=>(s.hist||[]).filter(h=>h.sk===c&&h.tipo!=='diag').length;
+const repasos=(s,k)=>sc(s,k.c)<50&&intentos(s,k.c)>=3?k.p.filter(p=>prevG(k,p)&&sc(s,p)<60).map(p=>byC[p]):[];
 const avgS=(s,sub)=>{const l=SK.filter(k=>k.s===sub);if(!l.length)return 0;return Math.round(l.reduce((a,k)=>a+sc(s,k.c),0)/l.length)};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -298,7 +302,7 @@ function nextSkill(s,sub){
  const rec=s.ultSk||[],nov=k=>!rec.includes(k.c);
  let weak=pool.filter(k=>sc(s,k.c)<80).sort((a,b)=>sc(s,a.c)-sc(s,b.c));
  if(weak.some(nov))weak=weak.filter(nov).concat(weak.filter(k=>!nov(k)));
- if(weak.length&&Math.random()>.2)return weak[R(0,Math.min(2,weak.length-1))];
+ if(weak.length&&Math.random()>.2){const w=weak[R(0,Math.min(2,weak.length-1))],rp=repasos(s,w);return rp.length&&Math.random()<.4?pick(rp):w}
  const p2=pool.filter(nov),pp=p2.length?p2:pool;return pp[R(0,pp.length-1)]||SK.find(k=>k.s===sub);
 }
 function record(ok,code,hints,tipo){
@@ -413,8 +417,8 @@ function misCursos(){
 const LUMI='<svg class="lumi" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25" r="21" fill="#ffc531" stroke="#1d2340" stroke-width="2.5"/><circle cx="17" cy="22" r="4" fill="#1d2340"/><circle cx="31" cy="22" r="4" fill="#1d2340"/><circle cx="18.3" cy="20.6" r="1.3" fill="#fff"/><circle cx="32.3" cy="20.6" r="1.3" fill="#fff"/><path d="M16 31q8 7 16 0" stroke="#1d2340" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="11" cy="29" r="3" fill="#ff8a8d" opacity=".7"/><circle cx="37" cy="29" r="3" fill="#ff8a8d" opacity=".7"/><path d="M24 4v-3M20 5l-2-3M28 5l2-3" stroke="#1d2340" stroke-width="2.5" stroke-linecap="round"/></svg>';
 function confetti(){const c=['#ff5a5f','#ffc531','#2f6bff','#1fae6b','#7a4dff'];for(let i=0;i<24;i++){const e=document.createElement('i');e.className='conf';e.style.left=R(2,98)+'vw';e.style.background=c[i%5];e.style.animationDelay=(Math.random()*.4)+'s';document.body.append(e);setTimeout(()=>e.remove(),2000)}}
 function ring(p){return `<svg class="ring" viewBox="0 0 36 36" aria-label="${p}%"><circle cx="18" cy="18" r="15" fill="none" stroke="#1d2340" stroke-opacity=".15" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#1d2340" stroke-width="5" stroke-dasharray="${p*.942} 100" transform="rotate(-90 18 18)" stroke-linecap="round"/><text x="18" y="21" text-anchor="middle" font-size="9" font-weight="800" fill="#1d2340">${p}%</text></svg>`}
-function card(s,k){const v=sc(s,k.c),u=unlocked(s,k);const [l,c]=v>=80?['Dominada','var(--ok)']:u?['En práctica','var(--c)']:['Bloqueada','var(--soft)'];
- return `<button class="sk ${u?'':'lock'}" style="--c:${SUB[k.s].c}" data-sk="${k.c}"><span class="code">${k.c}</span><span class="t">${k.n}</span><span class="pre">${k.p.length?'Necesita: '+k.p.join(', '):'Sin requisitos previos'}</span><span class="bar"><i style="width:${v}%"></i></span><span class="state" style="color:${c}">${l} · ${v}%</span></button>`}
+function card(s,k){const v=sc(s,k.c),u=unlocked(s,k);const [l,c]=v>=80?['Dominada','var(--ok)']:u?[k.g<GRADO?'Repaso':'En práctica','var(--c)']:['Bloqueada','var(--soft)'];
+ return `<button class="sk ${u?'':'lock'}" style="--c:${SUB[k.s].c}" data-sk="${k.c}"><span class="code">${k.c}</span><span class="t">${k.n}</span><span class="pre">${k.g<GRADO?`Repaso de ${k.g}° grado`:k.p.length?[k.p.filter(p=>!prevG(k,p)).join(', '),k.p.filter(p=>prevG(k,p)).join(', ')].map((x,i)=>x&&(i?'Se apoya en: ':'Necesita: ')+x).filter(Boolean).join(' · '):'Sin requisitos previos'}</span><span class="bar"><i style="width:${v}%"></i></span><span class="state" style="color:${c}">${l} · ${v}%</span></button>`}
 const pendT=s=>Object.values(tareas).filter(t=>t.curso===s.curso&&!(s.tareas||{})[t.id]).sort((a,b)=>b.creada-a.creada);
 const tBanner=s=>pendT(s).map(t=>`<div class="task"><div><small>Tarea de tu docente</small><b>${esc(t.titulo)}</b><span>${t.items.length?t.items.length+' preguntas':'Lectura'}</span></div><button class="btn" style="--c:var(--coral)" data-tarea="${t.id}">Hacer la tarea</button></div>`).join('');
 function home(){
@@ -532,7 +536,8 @@ function subj(sub,code){
  <div class="ex" style="--c:${SUB[sub].c}"><span class="kind">${kindOf(X)} · ${k.c} ${esc(k.n)}</span>${X.text?`<div class="text">${esc(X.text)}</div>`:''}<h3>${esc(X.q)}</h3>
  ${X.dev?`<textarea id="resp" placeholder="Escribí tu respuesta acá…" maxlength="800"></textarea>`:`<div class="opts">${X.o.map((o,i)=>`<button data-op="${i}">${esc(o)}</button>`).join('')}</div>`}
  <div class="row">${X.dev?'<button class="btn" id="send">Enviar respuesta</button>':''}<button class="ghost" id="hint">Pedir una pista</button><button class="ghost" data-next="${sub}">Siguiente ejercicio</button></div><div class="fb" id="fb" aria-live="polite"></div></div>
- <h2>Mapa de habilidades</h2><p class="note">Basado en el Diseño Curricular PBA 2018 y los NAP. Una habilidad se desbloquea cuando sus requisitos llegan a 60%.</p><div class="grid">${SK.filter(x=>x.s===sub).map(x=>card(s,x)).join('')}</div>`;
+ ${(()=>{const rp=k.g===GRADO?repasos(s,k):[];return rp.length?`<div class="fbk">Lumi te propone repasar algo de ${rp[0].g}° grado que te va a ayudar con este tema.</div><div class="grid" style="margin-top:10px">${rp.map(x=>card(s,x)).join('')}</div>`:''})()}
+ <h2>Mapa de habilidades de ${GRADO}° grado</h2><p class="note">Basado en el Diseño Curricular PBA 2018 y los NAP. Una habilidad se desbloquea cuando sus requisitos de este grado llegan a 60%. Las de grados anteriores siempre se pueden repasar.</p><div class="grid">${SK.filter(x=>x.s===sub).map(x=>card(s,x)).join('')}</div>`;
  $('#hint').onclick=giveHint;
  const send=$('#send');if(send)send.onclick=()=>correct(sub);
  history_=[];
@@ -613,8 +618,10 @@ const FUENTES=[
  ['Diseño Curricular PBA 2018 (copia UNLP)','Misma versión, alojada por la Universidad Nacional de La Plata.','https://www4.fba.unlp.edu.ar/fundamentostem/wp-content/uploads/sites/16/2023/06/2018-Diseno-Curricular-para-la-Educacion-Primaria-completo.pdf'],
  ['Diseño Curricular para el Segundo Ciclo (Res. 3160/07)','DGCyE · versión anterior del segundo ciclo (4° a 6°).','http://servicios.abc.gov.ar/lainstitucion/organismos/consejogeneral/disenioscurriculares/documentosdescarga/diseniocurricularparaeducacionprimaria2ciclo.pdf'],
  ['Núcleos de Aprendizaje Prioritarios (NAP) · Segundo ciclo','Ministerio de Educación de la Nación · contenidos mínimos para todo el país.','https://siteal.iiep.unesco.org/sites/default/files/sit_accion_files/nap_educacion_primaria_segundo_ciclo.pdf'],
+ ['Núcleos de Aprendizaje Prioritarios (NAP) · Primer ciclo','Ministerio de Educación de la Nación · base de los contenidos de 3° grado.','https://www.educ.ar/recursos/132575/nap-educacion-primaria-primer-ciclo'],
+ ['NAP · Lenguas Extranjeras (Educación Primaria y Secundaria)','Ministerio de Educación de la Nación · base de los contenidos de Inglés.','https://siteal.iiep.unesco.org/sites/default/files/sit_accion_files/nap_lenguas_extranjeras.pdf'],
  ['Educación primaria en la Provincia de Buenos Aires 2007-2021','DGCyE · informe sobre el nivel y la revisión curricular 2016-2017.','https://abc.gob.ar/secretarias/sites/default/files/2023-03/EDUCACI%C3%93N%20PRIMARIA%20EN%20LA%20PROVINCIA%20DE%20BUENOS%20AIRES%202007-2021.pdf']];
-function fuentes(){main.innerHTML=`<h1>Fuentes</h1><p>Documentos oficiales usados para armar el mapa de habilidades y los contenidos de 3° a 6° grado. Se abren en una pestaña nueva.</p><div class="list">${FUENTES.map(([t,d,u])=>`<a class="src" href="${u}" target="_blank" rel="noopener"><b>${t}</b><span>${d}</span><small>${u.replace(/^https?:\/\//,'').split('/')[0]} · PDF</small></a>`).join('')}</div><p class="note">Inglés sigue los NAP de Lenguas Extranjeras y el enfoque del diseño provincial; los ejercicios son propios.</p>`}
+function fuentes(){main.innerHTML=`<h1>Fuentes</h1><p>Documentos oficiales usados para armar el mapa de habilidades y los contenidos de 3° a 6° grado. Se abren en una pestaña nueva.</p><div class="list">${FUENTES.map(([t,d,u])=>`<a class="src" href="${u}" target="_blank" rel="noopener"><b>${t}</b><span>${d}</span><small>${u.replace(/^https?:\/\//,'').split('/')[0]} · PDF</small></a>`).join('')}</div><p class="note">Inglés sigue los NAP de Lenguas Extranjeras y el diseño provincial, que lo establece como obligatorio desde el segundo ciclo (4° a 6°). En 3° es opcional: cada docente lo activa si su escuela lo da. Los ejercicios son propios.</p>`}
 function textos(){
  const l=[];CS().forEach(([id,s])=>(s.textos||[]).forEach((t,i)=>{if(!t.rev)l.push({id,s,t,i})}));
  main.innerHTML=`<h1>Textos para leer</h1><p>Lo que escribieron tus alumnos. La app ya revisó lo básico (mayúsculas, puntos, consigna); tu mirada le da el cierre.</p>
@@ -643,7 +650,8 @@ function alumno(id){
  main.innerHTML=`<button class="ghost" data-go="curso">← Volver al curso</button><h1 style="margin-top:14px">${esc(s.nombre)}</h1>
  <div class="kpis">${MATS.map(k=>`<div class="kpi" style="--c:${SUB[k].c}"><b style="color:${SUB[k].c}">${avgS(s,k)}%</b><span>${SUB[k].n}</span></div>`).join('')}<div class="kpi"><b>${s.pistas||0}</b><span>pistas pedidas</span></div></div>
  <h2>Actividad reciente</h2><div class="panel">${h.map(e=>`<div class="row" style="margin:4px 0"><span class="dot" style="background:${e.ok?'var(--ok)':'var(--coral)'}"></span>${new Date(e.t).toLocaleDateString('es-AR')} · ${e.sk} ${esc(byC[e.sk]?.n||'')} · ${e.ok?'bien':'a revisar'}${e.h?' (con pistas)':''}</div>`).join('')||'Sin actividad.'}</div>
- <h2>Habilidades</h2><div class="grid">${SK.map(k=>card(s,k)).join('')}</div>`;
+ <h2>Habilidades de ${GRADO}° grado</h2><div class="grid">${SK.map(k=>card(s,k)).join('')}</div>
+ ${(()=>{const pr=Object.keys(s.m||{}).map(c=>byC[c]).filter(k=>k&&k.g<GRADO);return pr.length?`<h2>Repasos de grados anteriores</h2><div class="grid">${pr.map(k=>card(s,k)).join('')}</div>`:''})()}`;
 }
 
 /* ---------- Navegación ---------- */
@@ -701,7 +709,7 @@ document.addEventListener('click',e=>{
  else if(d.next)subj(d.next);
  else if(d.al){view='alumno';alumno(d.al)}
  else if(d.rv){const [id,i,ok]=d.rv.split(':');const s=students[id],tx=s.textos[+i],c=(($('#c-'+id+'-'+i)||{}).value||'').trim();busy(t,async()=>{await api('texto_revisar',{p_token:tok,p_alumno:id,p_t:tx.t,p_ok:ok==='1',p_comentario:c});tx.rev={ok:ok==='1',c,t:Date.now()};textos()})}
- else if(d.sk&&role==='al'){const k=byC[d.sk];if(unlocked(students[me],k)){view=k.s;subj(k.s,k.c);mark()}else{openT();say(`"${k.n}" se desbloquea cuando llegues a 60% en ${k.p.join(' y ')}.`,'t')}}
+ else if(d.sk&&role==='al'){const k=byC[d.sk];if(unlocked(students[me],k)){view=k.s;subj(k.s,k.c);mark()}else{openT();say(`"${k.n}" se desbloquea cuando llegues a 60% en ${k.p.filter(p=>!prevG(k,p)).join(' y ')}.`,'t')}}
 });
 
 /* ---------- Arranque ---------- */
