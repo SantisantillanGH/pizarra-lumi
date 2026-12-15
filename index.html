@@ -177,6 +177,9 @@ input,select,textarea{background:#fff;color:#1d2340}
 .pick button{font-size:18px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2340;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw}
 button:disabled{opacity:.6;cursor:wait}
+body.exam .fab,body.exam aside,body.exam nav{display:none!important}
+body.exam .app{grid-template-columns:minmax(0,1fr)!important}
+.opts button[aria-pressed=true]{outline:4px solid var(--ing)}
 </style>
 </head>
 <body>
@@ -320,7 +323,7 @@ const $=s=>document.querySelector(s),main=$('#main'),nav=$('#nav'),chat=$('#chat
 let view='inicio',X=null,hint=0,history_=[];
 function navHTML(){
  app.classList.remove('gate');
- if(role==='doc'){app.classList.add('doc');nav.innerHTML=`<div class="logo">Pizarra <b>Lumi</b></div>${[['curso','Mi curso','Curso'],['material','Material y tareas','Tareas'],['textos','Textos para leer','Textos'],['mapa','Mapa de calor','Mapa'],['alertas','Alertas','Alertas'],['fuentes','Fuentes','Fuentes']].map(([id,n,m])=>`<button data-go="${id}"><span class="lg">${n}</span><span class="sm">${m}</span></button>`).join('')}<div class="who">${esc(usuario)}<strong>${esc(curLabel())}</strong><button data-go="cursos">Mis cursos</button><br><button data-out>Cerrar sesión</button></div><button class="out" data-out>Salir</button>`;return}
+ if(role==='doc'){app.classList.add('doc');nav.innerHTML=`<div class="logo">Pizarra <b>Lumi</b></div>${[['curso','Mi curso','Curso'],['material','Material y tareas','Tareas'],['textos','Textos para leer','Textos'],['mapa','Mapa de calor','Mapa'],['evaluaciones','Evaluaciones','Evaluar'],['alertas','Alertas','Alertas'],['fuentes','Fuentes','Fuentes']].map(([id,n,m])=>`<button data-go="${id}"><span class="lg">${n}</span><span class="sm">${m}</span></button>`).join('')}<div class="who">${esc(usuario)}<strong>${esc(curLabel())}</strong><button data-go="cursos">Mis cursos</button><br><button data-out>Cerrar sesión</button></div><button class="out" data-out>Salir</button>`;return}
  app.classList.remove('doc');const s=students[me];
  nav.innerHTML=`<div class="logo">Pizarra <b>Lumi</b></div>${[['inicio','Inicio','#ffc531'],['mat','Matemática',SUB.mat.h],['len','Lengua',SUB.len.h],['ing','Inglés',SUB.ing.h]].filter(x=>x[0]==='inicio'||MATS.includes(x[0])).map(([id,n,c])=>`<button data-go="${id}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}<div class="who">Hola<strong>${esc(s.nombre)}</strong><button data-out>Cerrar sesión</button></div><button class="out" data-out>Salir</button>`;
 }
@@ -392,7 +395,7 @@ function pinScreen(id){
 async function enterStudent(){
  const d=await api('alumno_estado',{p_token:tok});
  await usarGrado(d.curso);me=d.alumno.id;cursos={[d.curso.id]:d.curso};cId=d.curso.id;students={[me]:fromRow(d.alumno)};tareas={};d.tareas.forEach(t=>{tareas[t.id]=t});
- setK('lumi-curso',d.curso.codigo);role='al';navHTML();chat.innerHTML='';say(`¡Hola, ${students[me].nombre}! Soy Lumi. Si te trabás, preguntame.`,'t');go('inicio');
+ await loadEvs();setK('lumi-curso',d.curso.codigo);role='al';navHTML();chat.innerHTML='';say(`¡Hola, ${students[me].nombre}! Soy Lumi. Si te trabás, preguntame.`,'t');go('inicio');
 }
 function cursoSetup(cid,first){
  const c=(cid&&cursos[cid])||{};view='setup';nav.innerHTML='<div class="logo">Pizarra <b>Lumi</b></div>';app.classList.add('doc');app.classList.remove('gate');
@@ -423,14 +426,14 @@ const pendT=s=>Object.values(tareas).filter(t=>t.curso===s.curso&&!(s.tareas||{}
 const tBanner=s=>pendT(s).map(t=>`<div class="task"><div><small>Tarea de tu docente</small><b>${esc(t.titulo)}</b><span>${t.items.length?t.items.length+' preguntas':'Lectura'}</span></div><button class="btn" style="--c:var(--coral)" data-tarea="${t.id}">Hacer la tarea</button></div>`).join('');
 function home(){
  const s=students[me];
- if(!SK.length){main.innerHTML=`${tBanner(s)}<section class="hero">${LUMI}<div><span class="bubble">¡Hola, ${esc(s.nombre)}! Soy Lumi</span><h1>Estoy preparando tus ejercicios de ${GRADO}° grado</h1><p>Muy pronto vas a poder practicar acá. Mientras tanto, si tu docente te manda una tarea, aparece arriba.</p></div></section>`;return}
- if(!s.diag){main.innerHTML=`<section class="hero">${LUMI}<div><span class="bubble">¡Hola, ${esc(s.nombre)}! Soy Lumi</span><h1>Empecemos conociéndonos</h1><p>Son ${DIAG.length} preguntas cortas de ${MATS.length>2?'Matemática, Lengua e Inglés':'Matemática y Lengua'}. No es una prueba con nota: sirve para que Lumi sepa por dónde arrancar.</p><div class="row"><button class="btn" style="--c:#1d2340" data-diag>Empezar el diagnóstico</button></div></div></section>${tBanner(s)}`;return}
+ if(!SK.length){main.innerHTML=`${eBanner()}${tBanner(s)}<section class="hero">${LUMI}<div><span class="bubble">¡Hola, ${esc(s.nombre)}! Soy Lumi</span><h1>Estoy preparando tus ejercicios de ${GRADO}° grado</h1><p>Muy pronto vas a poder practicar acá. Mientras tanto, si tu docente te manda una tarea, aparece arriba.</p></div></section>`;return}
+ if(!s.diag){main.innerHTML=`<section class="hero">${LUMI}<div><span class="bubble">¡Hola, ${esc(s.nombre)}! Soy Lumi</span><h1>Empecemos conociéndonos</h1><p>Son ${DIAG.length} preguntas cortas de ${MATS.length>2?'Matemática, Lengua e Inglés':'Matemática y Lengua'}. No es una prueba con nota: sirve para que Lumi sepa por dónde arrancar.</p><div class="row"><button class="btn" style="--c:#1d2340" data-diag>Empezar el diagnóstico</button></div></div></section>${eBanner()}${tBanner(s)}${eNotas()}`;return}
  const tot=Math.round((avgS(s,'mat')+avgS(s,'len')+avgS(s,'ing'))/3);
  const next=nextSkill(s);
  const nf=(s.textos||[]).filter(t=>t.rev&&!t.visto);
- main.innerHTML=`${tBanner(s)}<section class="hero">${LUMI}<div><span class="bubble">¡Qué bueno verte, ${esc(s.nombre)}!</span><h1>Hoy te propongo: ${esc(next.n)}</h1><p>Lo elegí según cómo te fue en tus últimas prácticas.</p><div class="row"><button class="btn" style="--c:#1d2340" data-go="${next.s}">Practicar ${SUB[next.s].n}</button></div></div>${ring(tot)}</section>${nf.map(t=>`<div class="fbk">Tu docente revisó tu texto de ${t.sk}: ${t.rev.ok?'¡bien logrado!':'para volver a intentar.'}${t.rev.c?' "'+esc(t.rev.c)+'"':''}</div>`).join('')}
+ main.innerHTML=`${eBanner()}${tBanner(s)}<section class="hero">${LUMI}<div><span class="bubble">¡Qué bueno verte, ${esc(s.nombre)}!</span><h1>Hoy te propongo: ${esc(next.n)}</h1><p>Lo elegí según cómo te fue en tus últimas prácticas.</p><div class="row"><button class="btn" style="--c:#1d2340" data-go="${next.s}">Practicar ${SUB[next.s].n}</button></div></div>${ring(tot)}</section>${nf.map(t=>`<div class="fbk">Tu docente revisó tu texto de ${t.sk}: ${t.rev.ok?'¡bien logrado!':'para volver a intentar.'}${t.rev.c?' "'+esc(t.rev.c)+'"':''}</div>`).join('')}
  <h2>Tu avance por materia</h2><div class="grid">${MATS.map(k=>{const a=avgS(s,k);return `<button class="sk" style="--c:${SUB[k].c}" data-go="${k}"><span class="t" style="font-size:20px">${SUB[k].n}</span><span class="pre">${SK.filter(x=>x.s===k&&sc(s,x.c)>=80).length} de ${SK.filter(x=>x.s===k).length} habilidades dominadas</span><span class="bar"><i style="width:${a}%"></i></span><span class="state" style="color:${SUB[k].c}">${a}% del año</span></button>`}).join('')}</div>
- <h2>Para repasar</h2><div class="grid">${MATS.map(k=>SK.filter(x=>x.s===k&&unlocked(s,x)&&sc(s,x.c)<80).sort((a,b)=>sc(s,a.c)-sc(s,b.c))[0]).filter(Boolean).map(k=>card(s,k)).join('')}</div>`;
+ <h2>Para repasar</h2><div class="grid">${MATS.map(k=>SK.filter(x=>x.s===k&&unlocked(s,x)&&sc(s,x.c)<80).sort((a,b)=>sc(s,a.c)-sc(s,b.c))[0]).filter(Boolean).map(k=>card(s,k)).join('')}</div>${eNotas()}`;
 }
 function seen(){const s=students[me];if(!s||!s.textos)return;let ch=0;s.textos.forEach(t=>{if(t.rev&&!t.visto){t.visto=1;ch=1}});if(ch)save(me)}
 let tq=null;
@@ -565,7 +568,7 @@ function correct(sub){
 function saveText(v){const s=students[me];s.textos=(s.textos||[]).slice(-9);s.textos.push({t:Date.now(),sk:X.sk,q:X.q,txt:v});save(me)}
 function riskAlert(where){if(me)addAlert({id:'a'+Date.now(),aid:me,t:Date.now(),texto:'Revisar en persona '+where+'. Puede contener algo preocupante.'})}
 function nextHint(){if(!X)return 'Elegí una materia y un ejercicio, y te ayudo con pistas.';const t=X.h[Math.min(hint,X.h.length-1)];hint++;const s=students[me];if(s){s.pistas=(s.pistas||0)+1;save(me)}return hint>X.h.length?t+' (Esa fue mi última pista: ¡vos podés!)':t}
-function giveHint(){if(!X)return;openT();say('Necesito una pista','u');say(nextHint(),'t')}
+function giveHint(){if(!X||exam)return;openT();say('Necesito una pista','u');say(nextHint(),'t')}
 
 /* ---------- Tutora (sin IA: pistas, explicaciones y ejemplos escritos por docentes) ---------- */
 function say(t,w){const d=document.createElement('div');d.className='m '+w;d.textContent=t;chat.append(d);chat.scrollTop=chat.scrollHeight;return d}
@@ -587,12 +590,13 @@ $('#quick').innerHTML=Object.keys(ACT).map(q=>`<button type="button">${q}</butto
 $('#quick').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
 $('#ask').onsubmit=e=>{e.preventDefault();const v=$('#q').value.trim();if(v){$('#q').value='';ask(v)}};
 function ask(q){
+ if(exam)return;
  say(q,'u');
  if(RISK.test(q)){riskAlert('un mensaje enviado a la tutora');say('Gracias por contármelo. Eso es muy importante: contáselo hoy a tu maestra o a un adulto de confianza. Ellos te pueden ayudar. También podés llamar gratis a la Línea 102.','t');return}
  const f=ACT[q]||(FAQ.find(([r])=>r.test(q))||[])[1];
  say(f?f():'No estoy segura de entenderte. Probá con uno de los botones: pista, explicación o ejemplo.','t');
 }
-const T=$('#tutor');function openT(){T.classList.add('open')}
+const T=$('#tutor');function openT(){if(!exam)T.classList.add('open')}
 $('#fab').onclick=openT;$('#close').onclick=()=>T.classList.remove('open');
 
 /* ---------- Panel docente ---------- */
@@ -654,11 +658,152 @@ function alumno(id){
  ${(()=>{const pr=Object.keys(s.m||{}).map(c=>byC[c]).filter(k=>k&&k.g<GRADO);return pr.length?`<h2>Repasos de grados anteriores</h2><div class="grid">${pr.map(k=>card(s,k)).join('')}</div>`:''})()}`;
 }
 
+/* ---------- Evaluaciones ---------- */
+let evs=[],evDraft=null,evRes=null,exam=null;
+const MATN={mat:'Matemática',len:'Prácticas del Lenguaje',ing:'Inglés','':'Varias'};
+const fFecha=d=>new Date(d).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const toInput=d=>{const x=new Date(d);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const evEstado=e=>{const n=Date.now(),a=+new Date(e.abre),c=+new Date(e.cierra);return !e.publicada?['Borrador','var(--soft)']:n<a?['Próxima','var(--sun)']:n>c?['Cerrada','var(--coral)']:['Abierta','var(--ok)']};
+const qid=()=>'p'+Math.random().toString(36).slice(2,9);
+const deItem=(x,sk)=>x.dev?{id:qid(),tipo:'dev',q:x.q,text:x.text||'',puntos:2,sk:sk||null}:{id:qid(),tipo:'mc',q:x.q,text:x.text||'',o:x.o.slice(0,6),a:x.a,puntos:1,sk:sk||null};
+function csvDescargar(nombre,filas){const c=v=>{const t=String(v==null?'':v);return /[";\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};const b=new Blob(['﻿'+filas.map(f=>f.map(c).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w -]/g,'').replace(/\s+/g,' ').trim()+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ---- Docente: lista y creación ---- */
+async function evaluaciones(){
+ main.innerHTML='<h1>Evaluaciones</h1><p>Cargando…</p>';
+ evs=await api('docente_evaluaciones',{p_token:tok,p_curso:cId});if(view!=='evaluaciones')return;
+ const opt=m=>`<option value="${m}">${SUB[m].n}</option>`;
+ main.innerHTML=`<h1>Evaluaciones</h1><p>Armá una evaluación con el banco de ${GRADO}° grado o a partir de un PDF o un texto. La revisás, la programás y cada alumno la hace una sola vez. Durante la evaluación, Lumi no da pistas.</p>
+ <div class="panel"><div class="row" style="margin-top:0">${[['gen','Generar con el banco'],['sub','Desde un PDF o un texto']].map(([v,t],i)=>`<label class="chip"><input type="radio" name="evk" value="${v}" ${i?'':'checked'}> ${t}</label>`).join('')}</div>
+ <form id="evG"><label>Materia<br><select id="evM" style="width:100%">${MATS.map(opt).join('')}</select></label><div id="evSk" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px;margin-top:10px"></div>
+ <div class="row"><label>Cantidad de preguntas <input id="evN" type="number" min="1" max="30" value="10" style="width:80px"></label><label class="chip"><input type="checkbox" id="evD"> Incluir preguntas para desarrollar</label></div>
+ <div class="row"><button class="btn" style="--c:#12a594">Armar evaluación</button></div><div class="fb" id="evGE"></div></form>
+ <form id="evS" hidden><div class="row"><input type="file" id="evPdf" accept="application/pdf"></div><textarea id="evTx" maxlength="15000" placeholder="O pegá acá un texto…" style="margin-top:10px"></textarea><p class="note">Lumi arma preguntas de "¿qué palabra falta?" y de verdadero o falso (sin IA). Después podés agregar las tuyas, de opción múltiple o para desarrollar.</p><div class="row"><button class="btn" style="--c:#12a594">Preparar preguntas</button></div><div class="fb" id="evSE"></div></form></div>
+ <div id="evPrev"></div>
+ <h2>Evaluaciones del curso</h2>${evs.map(e=>{const [l,c]=evEstado(e);return `<div class="tx"><div class="row" style="margin:0;justify-content:space-between"><div><b>${esc(e.titulo)}</b> <span class="opt" style="border-color:${c}">${l}</span><small class="note" style="display:block;margin:0">${MATN[e.materia]||''} · ${e.n} preguntas · ${fFecha(e.abre)} a ${fFecha(e.cierra)}${e.minutos?' · '+e.minutos+' min':''} · ${e.entregas} entrega${e.entregas==1?'':'s'}</small></div><div class="row" style="margin:0">${e.publicada?`<button class="btn" data-evres="${e.id}">Resultados</button>`:''}<button class="ghost" data-eved="${e.id}">${e.entregas?'Cambiar cierre':'Editar'}</button><button class="ghost" data-evdel="${e.id}">Borrar</button></div></div><div class="cf" id="evc-${e.id}" hidden></div></div>`}).join('')||'<p class="note">Todavía no hay evaluaciones en este curso.</p>'}`;
+ const kind=()=>main.querySelector('[name=evk]:checked').value;
+ main.querySelectorAll('[name=evk]').forEach(r=>r.onchange=()=>{$('#evG').hidden=kind()!=='gen';$('#evS').hidden=kind()!=='sub'});
+ const skl=()=>{$('#evSk').innerHTML=SK.filter(k=>k.s===$('#evM').value).map(k=>`<label class="chip" style="font-weight:600"><input type="checkbox" value="${k.c}" checked> <span><b>${k.c}</b> ${esc(k.n)}</span></label>`).join('')};skl();$('#evM').onchange=skl;
+ $('#evG').onsubmit=e=>{e.preventDefault();const sks=[...main.querySelectorAll('#evSk input:checked')].map(x=>x.value),n=Math.max(1,Math.min(30,+$('#evN').value||10)),dev=$('#evD').checked,E=$('#evGE');
+  if(!sks.length){E.style.color='var(--coral)';E.textContent='Elegí al menos una habilidad.';return}
+  const tmp={vistos:[]},out=[];for(let i=0,t=0;out.length<n&&t<n*12;t++){const c=sks.at(i%sks.length);let x=item(c,tmp);if(x.dev&&!dev){x=null;for(let j=0;j<8&&!x;j++){const y=item(c,tmp);if(!y.dev)x=y}}if(!x){i++;continue}const k=keyOf(x);if(tmp.vistos.includes(k))continue;tmp.vistos.push(k);out.push(deItem(x,c));i++}
+  evDraft={titulo:'',materia:$('#evM').value,preguntas:mix(out),abre:toInput(Date.now()),cierra:toInput(Date.now()+864e5),minutos:'',mezclar:true};drawEv();$('#evPrev').scrollIntoView({behavior:'smooth'})};
+ $('#evS').onsubmit=async e=>{e.preventDefault();const E=$('#evSE');E.style.color='var(--ink)';let tx=$('#evTx').value;const f=$('#evPdf').files[0];
+  try{if(f)tx=await pdfText(f,E)}catch(err){E.style.color='var(--coral)';E.textContent='No pude leer ese PDF. Probá con otro o pegá el texto.';return}
+  if(!tx.trim()){E.style.color='var(--coral)';E.textContent='Subí un PDF con texto o pegá un texto.';return}
+  const it=genItems(tx);E.textContent=it.length?`Lumi armó ${it.length} preguntas. Revisalas abajo.`:'No encontré oraciones para armar preguntas. Agregá las tuyas abajo.';
+  evDraft={titulo:f?f.name.replace(/\.pdf$/i,'').slice(0,80):'',materia:'',preguntas:it.map(x=>deItem(x)),abre:toInput(Date.now()),cierra:toInput(Date.now()+864e5),minutos:'',mezclar:true};drawEv()};
+ if(evDraft)drawEv();
+}
+function drawEv(){
+ const P=$('#evPrev');if(!P||!evDraft)return;const d=evDraft,locked=!!d.entregas;const tot=d.preguntas.reduce((a,q)=>a+(+q.puntos||0),0);
+ P.innerHTML=`<h2>${d.id?'Editar':'Revisá'} la evaluación</h2>${locked?'<div class="fbk">Ya hay entregas: solo podés cambiar el título, el cierre o despublicarla.</div>':''}
+ <form class="panel" id="evCfg"><label>Título<br><input id="evT" required maxlength="80" value="${esc(d.titulo)}" placeholder="ej. Evaluación de fracciones" style="width:100%"></label>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px"><label>Abre<br><input type="datetime-local" id="evA" value="${d.abre}" required ${locked?'disabled':''} style="width:100%"></label><label>Cierra<br><input type="datetime-local" id="evC" value="${d.cierra}" required style="width:100%"></label><label>Tiempo límite (minutos, opcional)<br><input type="number" id="evMin" min="1" max="300" value="${d.minutos||''}" placeholder="Sin límite" ${locked?'disabled':''} style="width:100%"></label></div>
+ <div class="row"><label class="chip"><input type="checkbox" id="evMz" ${d.mezclar?'checked':''} ${locked?'disabled':''}> Preguntas y opciones en distinto orden para cada alumno</label><span class="chip">Un solo intento por alumno</span><span class="chip">Sin pistas de Lumi</span></div></form>
+ ${d.preguntas.map((q,i)=>`<div class="tx" id="evq-${i}"><div class="row" style="margin:0;justify-content:space-between;align-items:flex-start"><b style="flex:1">${i+1}. ${esc(q.q)} <small class="note" style="display:inline">${q.tipo==='dev'?'· Para desarrollar':''}${q.sk?' · '+q.sk:''}</small></b>${locked?'':`<span class="row" style="margin:0"><label>Puntos <input type="number" min="0" max="100" step="0.5" value="${q.puntos}" data-evp="${i}" style="width:70px"></label><button class="ghost" data-evqe="${i}">Editar</button><button class="ghost" data-evqx="${i}">Quitar</button></span>`}</div>${q.text?`<blockquote>${esc(q.text)}</blockquote>`:''}${q.tipo==='mc'?`<div class="row" style="margin-top:4px">${q.o.map((o,j)=>`<span class="opt ${j===q.a?'right':''}">${esc(o)}</span>`).join('')}</div>`:''}</div>`).join('')||'<p class="note">Sin preguntas todavía.</p>'}
+ ${locked?'':`<form class="panel" id="evQ"><b id="evQt">Agregar una pregunta propia</b><div class="row"><label class="chip"><input type="radio" name="evqt" value="mc" checked> Opción múltiple</label><label class="chip"><input type="radio" name="evqt" value="dev"> Para desarrollar</label></div>
+ <textarea id="evqq" required maxlength="600" placeholder="Consigna" style="min-height:70px"></textarea><textarea id="evqx" maxlength="3000" placeholder="Texto para leer (opcional)" style="min-height:50px;margin-top:8px"></textarea>
+ <div id="evqo" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px">${[0,1,2,3].map(j=>`<label class="chip"><input type="radio" name="evqa" value="${j}" ${j?'':'checked'} aria-label="Opción correcta"><input id="evqo${j}" maxlength="200" placeholder="Opción ${j+1}${j?'':' (correcta)'}" style="flex:1"></label>`).join('')}</div>
+ <p class="note" id="evqn">Marcá con el círculo la correcta. Mínimo 2 opciones.</p><div class="row"><button class="ghost" id="evqb">Agregar pregunta</button><button type="button" class="ghost" id="evqc" hidden>Cancelar edición</button></div></form>`}
+ <p><b>Total: ${d.preguntas.length} pregunta${d.preguntas.length===1?'':'s'} · ${tot} puntos.</b> La nota se calcula sobre 10.</p>
+ <div class="row"><button class="btn" style="--c:var(--coral)" data-evpub="1">${d.id&&d.publicada?'Guardar cambios':'Publicar para el curso'}</button>${d.publicada?'<button class="ghost" data-evpub="0">Despublicar (pasar a borrador)</button>':'<button class="ghost" data-evpub="0">Guardar como borrador</button>'}<button class="ghost" data-evx>Descartar</button></div><div class="fb" id="evE" aria-live="polite"></div>`;
+ const sync=()=>{d.titulo=$('#evT').value;d.abre=$('#evA').value;d.cierra=$('#evC').value;d.minutos=$('#evMin').value;d.mezclar=$('#evMz').checked};
+ P.querySelectorAll('#evCfg input').forEach(x=>x.onchange=sync);
+ P.querySelectorAll('[data-evp]').forEach(x=>x.onchange=()=>{sync();d.preguntas[+x.dataset.evp].puntos=Math.max(0,Math.min(100,+x.value||0));drawEv()});
+ const fq=$('#evQ');if(!fq)return;let edit=null;
+ const tipo=()=>fq.querySelector('[name=evqt]:checked').value;
+ const upd=()=>{const dev=tipo()==='dev';$('#evqo').hidden=dev;$('#evqn').hidden=dev};fq.querySelectorAll('[name=evqt]').forEach(r=>r.onchange=upd);
+ fq.querySelectorAll('[name=evqa]').forEach(r=>r.onchange=()=>[0,1,2,3].forEach(j=>{$('#evqo'+j).placeholder='Opción '+(j+1)+(String(j)===r.value?' (correcta)':'')}));
+ P.querySelectorAll('[data-evqe]').forEach(b=>b.onclick=()=>{edit=+b.dataset.evqe;const q=d.preguntas[edit];fq.querySelector(`[name=evqt][value=${q.tipo}]`).checked=true;upd();$('#evqq').value=q.q;$('#evqx').value=q.text||'';[0,1,2,3].forEach(j=>{$('#evqo'+j).value=(q.o||[])[j]||''});if(q.tipo==='mc')fq.querySelector(`[name=evqa][value="${q.a}"]`).checked=true;$('#evQt').textContent='Editar la pregunta '+(edit+1);$('#evqb').textContent='Guardar cambios';$('#evqc').hidden=false;fq.scrollIntoView({behavior:'smooth'})});
+ $('#evqc').onclick=()=>{sync();drawEv()};
+ fq.onsubmit=e=>{e.preventDefault();sync();const t=tipo(),q={id:edit!=null?d.preguntas[edit].id:qid(),tipo:t,q:$('#evqq').value.trim(),text:$('#evqx').value.trim(),puntos:edit!=null?d.preguntas[edit].puntos:t==='dev'?2:1,sk:edit!=null?d.preguntas[edit].sk:null};
+  if(t==='mc'){const os=[0,1,2,3].map(j=>$('#evqo'+j).value.trim()),a=+fq.querySelector('[name=evqa]:checked').value;if(!os[a]){$('#evqo'+a).focus();return}const keep=os.map((o,j)=>[o,j]).filter(x=>x[0]);if(keep.length<2||new Set(keep.map(x=>x[0])).size<keep.length){$('#evqn').textContent='Hacen falta al menos 2 opciones distintas.';return}q.o=keep.map(x=>x[0]);q.a=keep.findIndex(x=>x[1]===a)}
+  if(edit!=null)d.preguntas[edit]=q;else d.preguntas.push(q);drawEv()};
+}
+async function guardarEv(pub,btn){
+ const d=evDraft,E=$('#evE');E.style.color='var(--coral)';d.titulo=$('#evT').value.trim();d.abre=$('#evA').value;d.cierra=$('#evC').value;d.minutos=$('#evMin').value;d.mezclar=$('#evMz').checked;
+ if(!d.titulo){E.textContent='Escribí un título.';$('#evT').focus();return}
+ if(!d.preguntas.length){E.textContent='Agregá al menos una pregunta.';return}
+ const ab=new Date(d.abre),ci=new Date(d.cierra);if(isNaN(ab)||isNaN(ci)||ci<=ab){E.textContent='El cierre tiene que ser después de la apertura.';return}
+ const r=await busy(btn,()=>api('evaluacion_guardar',{p_token:tok,p_curso:cId,p_id:d.id||null,p_titulo:d.titulo,p_materia:d.materia||'',p_preguntas:d.preguntas,p_abre:d.entregas?d.abre0:ab.toISOString(),p_cierra:ci.toISOString(),p_minutos:d.entregas?d.minutos0:d.minutos?Math.round(+d.minutos):null,p_mezclar:d.entregas?d.mezclar0:d.mezclar,p_publicada:pub}));
+ if(!r)return;if(r.error){E.textContent={muy_grande:'La evaluación es demasiado grande. Quitá preguntas o textos largos.',demasiadas:'Puede tener hasta 50 preguntas.',fechas:'Revisá las fechas.',minutos:'El tiempo límite va de 1 a 300 minutos.',con_entregas:'Ya hay entregas: no se pueden cambiar las preguntas, la apertura ni el tiempo.',pregunta_invalida:'Hay una pregunta incompleta o demasiado larga'+(r.q?': "'+r.q+'"':'')+'.',demasiadas_evaluaciones:'Llegaste al máximo de 100 evaluaciones en este curso.'}[r.error]||'No se pudo guardar.';return}
+ evDraft=null;toast(pub?'Evaluación publicada.':'Guardada como borrador.');if(pub)confetti();evaluaciones();
+}
+
+/* ---- Docente: resultados ---- */
+async function evResultados(id){
+ view='evres';main.innerHTML='<p>Cargando resultados…</p>';
+ const r=await api('evaluacion_resultados',{p_token:tok,p_eval:id});evRes=r;if(view!=='evres')return;drawRes();
+}
+function drawRes(){
+ const {evaluacion:e,entregas:L}=evRes,P=e.preguntas,by=Object.fromEntries(L.map(x=>[x.alumno,x]));
+ const al=CS().sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre));
+ const done=L.filter(x=>x.fin),corr=done.filter(x=>x.corregida),prom=corr.length?Math.round(corr.reduce((a,x)=>a+ +x.nota,0)/corr.length*10)/10:null;
+ const ok=(q,x)=>q.tipo==='mc'?String(x.respuestas[q.id])===String(q.a):null;
+ const sks=[...new Set(P.filter(q=>q.sk&&q.tipo==='mc').map(q=>q.sk))].map(sk=>{const qs=P.filter(q=>q.sk===sk&&q.tipo==='mc');let b=0,t=0;done.forEach(x=>qs.forEach(q=>{t++;if(ok(q,x))b++}));return {sk,p:t?Math.round(b/t*100):0}});
+ const pend=done.reduce((a,x)=>a+P.filter(q=>q.tipo==='dev'&&(x.respuestas[q.id]||'')!==''&&!(q.id in x.manual)).length,0);
+ const resp=(q,x)=>{const v=x.respuestas[q.id];if(v==null||v==='')return '<i>Sin responder</i>';return q.tipo==='mc'?esc(q.o[+v]):esc(v)};
+ main.innerHTML=`<button class="ghost" data-go="evaluaciones">← Volver a evaluaciones</button><h1 style="margin-top:14px">${esc(e.titulo)}</h1><p class="note">${MATN[e.materia]||''} · ${P.length} preguntas · ${fFecha(e.abre)} a ${fFecha(e.cierra)}${e.minutos?' · '+e.minutos+' min':''}</p>
+ <div class="kpis"><div class="kpi"><b>${done.length} / ${al.length}</b><span>entregaron</span></div><div class="kpi"><b>${prom==null?'—':String(prom).replace('.',',')}</b><span>promedio del curso</span></div><div class="kpi"><b>${pend}</b><span>respuestas para corregir</span></div><div class="kpi"><b>${al.length-done.length}</b><span>sin entregar</span></div></div>
+ <div class="row"><button class="btn" data-evcsv>Descargar resultados (CSV)</button></div>
+ ${sks.length?`<h2>Por habilidad</h2><div class="grid">${sks.map(o=>`<div class="sk" style="--c:var(--mat);cursor:default"><span class="code">${o.sk}</span><span class="t">${esc((byC[o.sk]||{}).n||o.sk)}</span><span class="bar"><i style="width:${o.p}%"></i></span><span class="state">${o.p}% de respuestas correctas</span></div>`).join('')}</div>`:''}
+ <h2>Por alumno</h2>${al.map(([aid,s])=>{const x=by[aid];const st=!x?'No la empezó':!x.fin?'Haciéndola ahora':x.corregida?'Nota '+String(+x.nota).replace('.',','):'Falta corregir el desarrollo';
+  return `<div class="tx"><div class="row" style="margin:0;justify-content:space-between"><div><b>${esc(s.nombre)}</b><small class="note" style="display:block;margin:0">${st}${x&&x.fin?` · ${+x.puntos} de ${+x.total} puntos · entregó ${fFecha(x.fin)}`:''}</small></div>${x&&x.fin?`<button class="ghost" data-evver="${x.id}">Ver respuestas</button>`:''}</div>
+  ${x&&x.fin?`<div id="evd-${x.id}" hidden>${P.map((q,i)=>{const k=ok(q,x);return `<div style="border-top:2px dashed var(--line);padding:8px 0"><b>${i+1}. ${esc(q.q)}</b>${q.sk?` <small class="note" style="display:inline">${q.sk}</small>`:''}<div>${q.tipo==='mc'?`<span class="dot" style="background:${k?'var(--ok)':'var(--coral)'}"></span> ${resp(q,x)} ${k?'':`<small class="note" style="display:inline">(correcta: ${esc(q.o[q.a])})</small>`}`:`<blockquote>${resp(q,x)}</blockquote><label>Puntaje (de ${q.puntos}) <input type="number" min="0" max="${q.puntos}" step="0.5" data-evm="${x.id}:${q.id}" value="${q.id in x.manual?x.manual[q.id]:''}" style="width:80px"></label>`}</div></div>`}).join('')}
+  ${P.some(q=>q.tipo==='dev')?`<div class="row"><button class="btn" style="--c:var(--ok)" data-evcor="${x.id}">Guardar puntajes</button></div>`:''}</div>`:''}</div>`}).join('')}`;
+}
+function evCsv(){
+ const {evaluacion:e,entregas:L}=evRes,P=e.preguntas,by=Object.fromEntries(L.map(x=>[x.alumno,x]));
+ const filas=[['Alumno','Estado','Puntos','Total','Nota',...P.map((q,i)=>`P${i+1}${q.sk?' '+q.sk:''}`)]];
+ CS().sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre)).forEach(([aid,s])=>{const x=by[aid];
+  filas.push([s.nombre,!x?'Sin entregar':!x.fin?'En curso':x.corregida?'Corregida':'Falta corregir',x&&x.fin?x.puntos:'',x&&x.fin?x.total:'',x&&x.corregida?String(x.nota).replace('.',','):'',...P.map(q=>{if(!x||!x.fin)return '';const v=x.respuestas[q.id];if(q.tipo==='mc')return v==null?'Sin responder':String(v)===String(q.a)?'Bien':'Mal';return q.id in x.manual?x.manual[q.id]:'Sin corregir'})])});
+ csvDescargar(`${e.titulo} - ${curLabel()}`,filas);
+}
+
+/* ---- Alumno ---- */
+async function loadEvs(){try{evs=await api('alumno_evaluaciones',{p_token:tok})}catch(e){evs=[]}}
+const eBanner=()=>evs.filter(e=>['abierta','en_curso','proxima'].includes(e.estado)).map(e=>`<div class="task" style="border-color:var(--ing)"><div><small style="color:var(--ing)">Evaluación${e.estado==='proxima'?' · abre el '+fFecha(e.abre):' · cierra el '+fFecha(e.cierra)}</small><b>${esc(e.titulo)}</b><span>${e.n} preguntas${e.minutos?' · '+e.minutos+' minutos':''} · un solo intento</span></div>${e.estado==='proxima'?'':`<button class="btn" style="--c:var(--ing)" data-evi="${e.id}">${e.estado==='en_curso'?'Seguir':'Empezar'}</button>`}</div>`).join('');
+const eNotas=()=>{const l=evs.filter(e=>['entregada','corregida'].includes(e.estado));return l.length?`<h2>Tus evaluaciones</h2><div class="list">${l.map(e=>`<div class="tx"><b>${esc(e.titulo)}</b> · ${e.estado==='corregida'?`<b style="color:var(--ok)">Nota: ${String(+e.nota).replace('.',',')}</b>`:'Entregada. Tu docente la está corrigiendo.'}</div>`).join('')}</div>`:''};
+function evConfirm(id){const e=evs.find(x=>x.id===id);if(!e)return;view='evalpre';
+ main.innerHTML=`<section class="hero" style="background:#d9ccff">${LUMI}<div><span class="bubble">Evaluación</span><h1>${esc(e.titulo)}</h1><p>${e.n} preguntas${e.minutos?` · tenés ${e.minutos} minutos desde que empezás`:''} · cierra el ${fFecha(e.cierra)}.</p><p><b>Tenés un solo intento.</b> Durante la evaluación no hay pistas de Lumi. Tus respuestas se guardan solas; si se corta internet, volvé a entrar y seguís donde estabas.</p><div class="row"><button class="btn" style="--c:#1d2340" data-evgo="${id}">${e.estado==='en_curso'?'Seguir la evaluación':'Empezar ahora'}</button><button class="ghost" data-go="inicio">Todavía no</button></div></div></section>`}
+async function evStart(id,btn){
+ const r=await busy(btn,()=>api('evaluacion_iniciar',{p_token:tok,p_eval:id}));if(!r)return;
+ if(r.error){await loadEvs();go('inicio');toast({no_abrio:'Esa evaluación todavía no abrió.',cerrada:'Esa evaluación ya cerró.',ya_entregada:'Ya entregaste esa evaluación.'}[r.error]||'No se pudo abrir la evaluación.');return}
+ exam={id,t:r.titulo,P:r.preguntas,resp:Object.fromEntries(r.preguntas.filter(q=>q.r!=null).map(q=>[q.id,q.r])),fin:Date.now()+r.resta*1000,lim:r.con_limite,saveT:null,dirty:false,sending:false};
+ view='examen';document.body.classList.add('exam');$('#tutor').classList.remove('open');X=null;drawExam();
+ clearInterval(exam.tick);exam.tick=setInterval(()=>{if(!exam)return;const s=Math.max(0,Math.round((exam.fin-Date.now())/1000)),c=$('#exClock');if(c)c.textContent=clk(s);if(s<=0)evEntregar(true)},1000);
+}
+const clk=s=>s>=3600*24?'Cierra el '+fFecha(exam.fin):(s>=3600?Math.floor(s/3600)+' h ':'')+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function drawExam(){
+ const e=exam,n=e.P.length,hechas=e.P.filter(q=>e.resp[q.id]!=null&&e.resp[q.id]!=='').length;
+ main.innerHTML=`<div class="share" style="position:sticky;top:0;z-index:5;background:#141c4d"><div style="flex:1"><small>Evaluación · sin pistas</small><b style="font:800 20px 'Baloo 2',sans-serif">${esc(e.t)}</b></div><div><small>${e.lim?'Tiempo restante':'Tiempo hasta el cierre'}</small><b class="code" id="exClock" style="font-size:24px">${clk(Math.round((e.fin-Date.now())/1000))}</b></div><div><small>Respondidas</small><b style="font-size:20px" id="exCount">${hechas} de ${n}</b></div></div>
+ ${e.P.map((q,i)=>`<div class="ex" style="--c:var(--ing);margin-bottom:14px"><span class="kind">Pregunta ${i+1} de ${n}</span>${q.text?`<div class="text">${esc(q.text)}</div>`:''}<h3>${esc(q.q)}</h3>${q.tipo==='mc'?`<div class="opts">${q.o.map((o,j)=>`<button data-ea="${q.id}:${j}" class="${e.resp[q.id]===j?'ok':''}" aria-pressed="${e.resp[q.id]===j}">${esc(o)}</button>`).join('')}</div>`:`<textarea data-et="${q.id}" maxlength="2000" placeholder="Escribí tu respuesta…">${esc(e.resp[q.id]||'')}</textarea>`}</div>`).join('')}
+ <div class="row"><button class="btn" style="--c:var(--coral)" data-evend>Entregar</button><button class="ghost" data-exsal>Salir y seguir después</button><span class="note" id="exSave" aria-live="polite"></span></div><p class="note">Si salís, el tiempo sigue corriendo.</p><div class="cf" id="exCf" hidden></div>`;
+ main.querySelectorAll('[data-et]').forEach(t=>t.oninput=()=>{exam.resp[t.dataset.et]=t.value;exSave();exCount()});
+}
+function exCount(){if(!exam)return;const n=exam.P.length,h=exam.P.filter(x=>exam.resp[x.id]!=null&&String(exam.resp[x.id]).trim()!=='').length,c=$('#exCount');if(c)c.textContent=h+' de '+n}
+function exSave(){if(!exam)return;exam.dirty=true;clearTimeout(exam.saveT);exam.saveT=setTimeout(exFlush,1200);const s=$('#exSave');if(s)s.textContent='Guardando…'}
+async function exFlush(){if(!exam||!exam.dirty||exam.sending)return;exam.dirty=false;const e=exam;
+ try{const r=await api('evaluacion_responder',{p_token:tok,p_eval:e.id,p_respuestas:e.resp,p_fin:false});if(r.error)return evTerminado(r.error);e.fin=Date.now()+r.resta*1000;const s=$('#exSave');if(s&&exam===e)s.textContent='Respuestas guardadas.'}
+ catch(err){e.dirty=true;const s=$('#exSave');if(s)s.textContent='Sin conexión: tus respuestas se guardan cuando vuelva internet.'}}
+async function evEntregar(auto,btn){
+ const e=exam;if(!e||e.sending)return;e.sending=true;clearTimeout(e.saveT);
+ try{const r=await api('evaluacion_responder',{p_token:tok,p_eval:e.id,p_respuestas:e.resp,p_fin:true});evTerminado(r.error||(auto?'tiempo':'ok'))}
+ catch(err){e.sending=false;if(auto){clearInterval(e.tick);evTerminado('tiempo')}else toast('No pudimos entregar. Revisá internet y probá de nuevo.')}
+}
+async function evTerminado(motivo){
+ if(exam)clearInterval(exam.tick);exam=null;document.body.classList.remove('exam');await loadEvs();view='evfin';
+ main.innerHTML=`<section class="hero">${LUMI}<div><span class="bubble">${motivo==='tiempo'?'¡Se terminó el tiempo!':'¡Listo!'}</span><h1>${motivo==='tiempo'?'Tu evaluación se entregó con lo que respondiste':'Entregaste tu evaluación'}</h1><p>Cuando tu docente la corrija, vas a ver tu nota en el inicio.</p><div class="row"><button class="btn" style="--c:#1d2340" data-go="inicio">Volver al inicio</button></div></div></section>`;
+ if(motivo!=='tiempo')confetti();mark();
+}
+
 /* ---------- Navegación ---------- */
 function go(id){
+ if(exam&&id!=='examen'){exFlush();clearInterval(exam.tick);exam=null;document.body.classList.remove('exam')}
  view=id;X=null;
  if(role==='doc'&&cId&&!nav.querySelector('[data-go]'))navHTML();
- if(role==='doc'){({curso,mapa,alertas,textos,fuentes,material,cursos:misCursos}[id]||curso)()}
+ if(role==='doc'){({curso,mapa,alertas,textos,fuentes,material,evaluaciones,cursos:misCursos}[id]||curso)()}
  else if(!me)return login();
  else if(MATS.includes(id))subj(id);else{view='inicio';home();seen()}
  mark();window.scrollTo(0,0);
@@ -667,7 +812,7 @@ async function refresh(){
  if(document.hidden||!tok)return;const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select'))return;
  try{
   if(role==='doc'&&cId&&['curso','mapa','alertas','textos'].includes(view)){const v=view;await loadCourse(cId);if(view===v)go(v)}
-  else if(role==='al'&&view==='inicio'){const d=await api('alumno_estado',{p_token:tok});tareas={};d.tareas.forEach(t=>{tareas[t.id]=t});const s=students[me],rs=d.alumno.estado.textos||[];(s.textos||[]).forEach(t=>{const r=rs.find(x=>x.t===t.t);if(r&&r.rev&&!t.rev)t.rev=r.rev});if(view==='inicio')home()}
+  else if(role==='al'&&view==='inicio'){const d=await api('alumno_estado',{p_token:tok});await loadEvs();tareas={};d.tareas.forEach(t=>{tareas[t.id]=t});const s=students[me],rs=d.alumno.estado.textos||[];(s.textos||[]).forEach(t=>{const r=rs.find(x=>x.t===t.t);if(r&&r.rev&&!t.rev)t.rev=r.rev});if(view==='inicio')home()}
  }catch(e){}
 }
 setInterval(refresh,60000);
@@ -675,6 +820,24 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.go)go(d.go);
 
+ else if(d.evres)busy(t,()=>evResultados(d.evres));
+ else if(d.eved){const e=evs.find(x=>x.id===d.eved);if(e){evDraft={id:e.id,titulo:e.titulo,materia:e.materia,preguntas:JSON.parse(JSON.stringify(e.preguntas)),abre:toInput(e.abre),cierra:toInput(e.cierra),minutos:e.minutos||'',mezclar:e.mezclar,publicada:e.publicada,entregas:e.entregas,abre0:e.abre,minutos0:e.minutos,mezclar0:e.mezclar};drawEv();$('#evPrev').scrollIntoView({behavior:'smooth'})}}
+ else if(d.evdel){const b=$('#evc-'+d.evdel);b.hidden=false;b.innerHTML=`<b>¿Borrar esta evaluación?</b> Se borran también las entregas y las notas. No se puede deshacer.<div class="row"><button class="btn" style="--c:var(--coral)" data-evdok="${d.evdel}">Sí, borrar</button><button class="ghost" data-evdx="${d.evdel}">Cancelar</button></div>`}
+ else if(d.evdok)busy(t,async()=>{await api('evaluacion_borrar',{p_token:tok,p_eval:d.evdok});if(evDraft&&evDraft.id===d.evdok)evDraft=null;evaluaciones()});
+ else if(d.evdx)$('#evc-'+d.evdx).hidden=true;
+ else if(d.evpub!=null)guardarEv(d.evpub==='1',t);
+ else if(t.hasAttribute('data-evx')){evDraft=null;evaluaciones()}
+ else if(d.evqx!=null){evDraft.titulo=$('#evT').value;evDraft.preguntas.splice(+d.evqx,1);drawEv()}
+ else if(t.hasAttribute('data-evcsv'))evCsv();
+ else if(d.evver){const b=$('#evd-'+d.evver);b.hidden=!b.hidden;t.textContent=b.hidden?'Ver respuestas':'Ocultar'}
+ else if(d.evcor){const m={};main.querySelectorAll(`[data-evm^="${d.evcor}:"]`).forEach(x=>{if(x.value!=='')m[x.dataset.evm.split(':')[1]]=Math.max(0,+x.value)});busy(t,async()=>{const r=await api('evaluacion_corregir',{p_token:tok,p_entrega:d.evcor,p_manual:m});if(r.error)return;Object.assign(evRes.entregas.find(x=>x.id===d.evcor),r);drawRes();const b=$('#evd-'+d.evcor);if(b)b.hidden=false;toast(r.corregida?'Corrección guardada. El alumno ya ve su nota.':'Puntajes guardados. Falta corregir alguna respuesta.')})}
+ else if(d.evi)evConfirm(d.evi);
+ else if(d.evgo)evStart(d.evgo,t);
+ else if(d.ea&&exam){const [q,j]=d.ea.split(':');exam.resp[q]=+j;t.parentNode.querySelectorAll('button').forEach(b=>{const on=b===t;b.classList.toggle('ok',on);b.setAttribute('aria-pressed',on)});exSave();exCount()}
+ else if(t.hasAttribute('data-evend')&&exam){const f=exam.P.filter(x=>exam.resp[x.id]==null||exam.resp[x.id]==='').length,b=$('#exCf');b.hidden=false;b.innerHTML=`<b>¿Entregar la evaluación?</b> ${f?`Te falta${f>1?'n':''} responder ${f} pregunta${f>1?'s':''}. `:''}Después de entregar no se puede cambiar.<div class="row"><button class="btn" style="--c:var(--coral)" data-evendok>Sí, entregar</button><button class="ghost" data-evendx>Seguir revisando</button></div>`;b.scrollIntoView({behavior:'smooth'})}
+ else if(t.hasAttribute('data-evendok'))evEntregar(false,t);
+ else if(t.hasAttribute('data-evendx'))$('#exCf').hidden=true;
+ else if(t.hasAttribute('data-exsal')){exFlush().then(()=>loadEvs()).then(()=>go('inicio'))}
  else if(d.del)showCf(d.del,'del');
  else if(d.cur)busy(t,async()=>{await loadCourse(d.cur);navHTML();go('curso')});
  else if(d.cedit)cursoSetup(d.cedit,false);
