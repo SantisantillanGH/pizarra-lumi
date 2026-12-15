@@ -2,7 +2,7 @@
 
 App de aprendizaje adaptativo para 3° a 6° grado (Provincia de Buenos Aires): Matemática, Prácticas del Lenguaje e Inglés, con tutora de pistas sin IA, panel docente, tareas desde PDF, evaluaciones y cursos con código.
 
-**Versión 2:** cada curso tiene grado (3° a 6°) e Inglés activable; 99 habilidades con diagnóstico por grado y repaso del grado anterior; evaluaciones con apertura, cierre, tiempo límite, intento único y nota. Para pasar de la versión 1 a la 2, seguí [PUBLICAR.md](PUBLICAR.md).
+**Versión 2:** cada curso tiene grado (3° a 6°) e Inglés activable; 99 habilidades con diagnóstico por grado y repaso del grado anterior; evaluaciones con apertura, cierre, tiempo límite, intento único y nota. Es un sitio independiente del prototipo de 4° grado, con su propio proyecto de Supabase: para publicarlo, seguí [PUBLICAR.md](PUBLICAR.md).
 
 Es un sitio estático (`index.html` + `config.js`) que guarda los datos en **Supabase**.
 
@@ -13,10 +13,10 @@ Es un sitio estático (`index.html` + `config.js`) que guarda los datos en **Sup
 | `index.html` | La app completa (alumnos y docentes). |
 | `config.js` | URL y clave pública de tu proyecto de Supabase. Es lo único que hay que completar. |
 | `supabase/schema.sql` | Tablas, funciones y permisos de la base. Se pega una vez en Supabase. |
-| `supabase/migracion_v2.sql` | Versión 2: grado e Inglés por curso. Se ejecuta después de `schema.sql`; se puede repetir sin riesgo. |
+| `supabase/migracion_v2.sql` | Grados, Inglés por curso y evaluaciones. Se ejecuta después de `schema.sql`; se puede repetir sin riesgo. |
 | `contenidos/<grado>/<materia>.js` | Habilidades, ejercicios y explicaciones de cada grado. Se cargan solo cuando hacen falta. |
 | `pruebas/` | Base local (PostgreSQL + PostgREST) y pruebas en navegador. |
-| `PUBLICAR.md` | Pasos para migrar la base y publicar la versión 2. |
+| `PUBLICAR.md` | Pasos para preparar la base y publicar el sitio. |
 
 ## Puesta en marcha (unos 15 minutos)
 
@@ -38,7 +38,7 @@ window.LUMI_CONFIG = {
 ```
 
 ### 3. Publicar con GitHub Pages
-1. Creá un repositorio **público** llamado `pizarra-lumi` y subí estos archivos.
+1. Creá un repositorio **público** (por ejemplo `pizarra-lumi-3a6`) y subí estos archivos.
 2. En el repositorio: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, rama `main`, carpeta `/ (root)` → **Save**.
 3. En uno o dos minutos la app queda en `https://TU-USUARIO.github.io/pizarra-lumi/`.
 

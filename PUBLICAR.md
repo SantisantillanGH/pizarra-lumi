@@ -1,45 +1,41 @@
-# Pizarra Lumi · Cómo publicar la versión 2
+# Pizarra Lumi (3° a 6°) · Cómo publicar
 
-La versión 1 sigue funcionando mientras hacés estos pasos. La migración solo **agrega** cosas: no borra ni cambia datos, y se puede ejecutar más de una vez.
+Este sitio es **independiente** del prototipo de 4° grado: tiene su propio proyecto de Supabase y se publica aparte. El prototipo de 4° (rama `main`, su propio proyecto de Supabase) no se toca.
 
-## 1. Probar en el proyecto de pruebas de Supabase
+## 1. Base de datos (proyecto de Supabase de este sitio)
 
-1. En el proyecto de pruebas: **SQL Editor → New query**, pegá todo `supabase/migracion_v2.sql` (de la rama `v2`) y tocá **Run**. Tiene que decir *Success*. Si aparecen avisos de "already exists", son normales.
-2. Probá la rama `v2` con ese proyecto. Las pruebas automáticas están en `pruebas/` (ver la sección "Pruebas").
+En **SQL Editor → New query**, ejecutá en este orden:
 
-## 2. Pasar al proyecto real
+1. `supabase/schema.sql` → **Run**. Tiene que decir *Success*.
+2. `supabase/migracion_v2.sql` → **Run**. Agrega grados, Inglés por curso y evaluaciones.
 
-1. **Copia de seguridad.** En Supabase: **Database → Backups** (o en el SQL Editor, *Export* de las tablas). En el plan gratuito no hay backups automáticos: descargá las tablas `docentes`, `cursos`, `alumnos`, `tareas` y `alertas` como CSV desde **Table Editor → Export**.
-2. **Antes de migrar**, anotá cuántos registros hay:
-   ```sql
-   select (select count(*) from docentes) docentes, (select count(*) from cursos) cursos,
-          (select count(*) from alumnos) alumnos, (select count(*) from tareas) tareas,
-          (select md5(string_agg(estado::text, '' order by id)) from alumnos) huella_avance;
-   ```
-3. Pegá `supabase/migracion_v2.sql` en el **SQL Editor del proyecto real** y tocá **Run**.
-4. Corré de nuevo la consulta del paso 2: los números y la `huella_avance` tienen que ser **iguales**. Además:
-   ```sql
-   select grado, ingles, count(*) from cursos group by 1, 2;   -- todos en 4 / true
-   select count(*) from respaldo_v1_alumnos;                    -- igual a la cantidad de alumnos
-   ```
+Los dos archivos se pueden volver a ejecutar sin perder datos. Si aparecen avisos de "already exists", son normales.
 
-## 3. Pasar `v2` a `main`
+Para comprobar que quedó todo:
 
-En GitHub: **Pull requests → New pull request**, base `main` ← compare `v2` → **Create** → **Merge**.
-GitHub Pages publica en uno o dos minutos. `config.js` no cambia: sigue apuntando al proyecto real.
+```sql
+select count(*) from pg_proc where proname in
+  ('curso_guardar','evaluacion_guardar','evaluacion_iniciar','evaluacion_responder','evaluacion_resultados','alumno_evaluaciones');
+-- tiene que dar 7 (curso_guardar aparece dos veces)
+```
 
-Después de publicar:
-- Entrá como docente: tus cursos aparecen como **4°**, con los alumnos y su avance.
-- Si querés, cambiá el grado de algún curso en **Mis cursos → Datos**.
-- Avisá a los alumnos que recarguen la página una vez.
+## 2. El sitio
 
-## Si algo sale mal
+`config.js` ya apunta al proyecto de este sitio. Para publicarlo hay dos opciones.
 
-- **La app:** volvé `main` al commit anterior (en GitHub: **Revert** del pull request). La versión 1 funciona igual con la base migrada.
-- **El avance de los alumnos:** está copiado en la tabla `respaldo_v1_alumnos`, tal como estaba antes de la migración. Para restaurar a un alumno:
-  ```sql
-  update alumnos a set estado = r.estado from respaldo_v1_alumnos r where r.alumno_id = a.id and a.id = 'ID-DEL-ALUMNO';
-  ```
+**Opción A · GitHub Pages en un repositorio propio** (recomendada)
+1. Creá un repositorio nuevo, por ejemplo `pizarra-lumi-3a6`, y subí el contenido de la rama `v2` a su rama `main`.
+2. **Settings → Pages → Source: Deploy from a branch**, rama `main`, carpeta `/ (root)` → **Save**.
+3. En uno o dos minutos queda en `https://TU-USUARIO.github.io/pizarra-lumi-3a6/`.
+
+**Opción B · Netlify**
+Arrastrá la carpeta del proyecto a [app.netlify.com/drop](https://app.netlify.com/drop). Hacen falta `index.html`, `config.js` y la carpeta `contenidos/`. Las carpetas `pruebas/` y `supabase/` no se usan en el sitio.
+
+## 3. Primer uso
+
+1. La docente entra, toca **¿Primera vez? Creá tu cuenta** y crea su curso eligiendo el **grado** y si se da **Inglés**.
+2. Comparte el enlace o el código del curso y carga los nombres de los alumnos.
+3. Las evaluaciones se arman en **Evaluaciones**.
 
 ## Pruebas
 
@@ -49,19 +45,12 @@ Necesitan PostgreSQL 16, PostgREST y Node 22 con Playwright.
 pruebas/base_local.sh /var/tmp/lumi-pg          # base local parecida a Supabase
 postgrest /var/tmp/lumi-pg/pgrst.conf &          # API en :3000
 node pruebas/servidor.mjs &                      # sitio + /rest/v1 en :8080
-pruebas/preparar.sh                              # esquema v1 + datos v1 + migración x2 + comparación
+pruebas/preparar.sh                              # esquema + datos de ejemplo + migración x2
 node pruebas/validar_contenidos.mjs              # revisa los 99 contenidos
-node pruebas/e2e_etapa_a.cjs                     # grados y datos de la v1
+node pruebas/e2e_etapa_a.cjs                     # grados e Inglés por curso
 node pruebas/e2e_etapa_b.cjs                     # contenidos por grado y repaso
 node pruebas/api_evaluaciones.mjs http://localhost:8080 local --local
 LUMI_LOCAL=1 node pruebas/e2e_etapa_c.cjs        # evaluaciones de punta a punta
 ```
 
-Contra el proyecto de pruebas de Supabase (sin `--local`: no se puede adelantar el reloj):
-
-```bash
-export NODE_USE_ENV_PROXY=1 LUMI_API=https://TU-PROYECTO.supabase.co LUMI_KEY=tu-clave-publica
-node pruebas/e2e_etapa_b.cjs
-node pruebas/api_evaluaciones.mjs $LUMI_API $LUMI_KEY
-node pruebas/e2e_etapa_c.cjs
-```
+Las pruebas contra Supabase **crean docentes, cursos y alumnos de prueba**: corrélas solo en un proyecto de pruebas, no en el que usan las escuelas.
