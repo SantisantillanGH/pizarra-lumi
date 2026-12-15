@@ -23,8 +23,8 @@ select count(*) from pg_proc where proname in
 
 `config.js` ya apunta al proyecto de este sitio. Para publicarlo hay dos opciones.
 
-**Opción A · GitHub Pages en un repositorio propio** (recomendada)
-1. Creá un repositorio nuevo, por ejemplo `pizarra-lumi-v2`, y subí el contenido de la rama `v2` a su rama `main`.
+**Opción A · GitHub Pages** (este repositorio, `pizarra-lumi-v2`)
+1. GitHub Pages en un repositorio **privado** necesita un plan pago (GitHub Pro, Team o Enterprise). Con cuenta gratuita, pasalo a público en **Settings → General → Danger Zone → Change visibility**. El código no tiene secretos: la clave de `config.js` es la pública de Supabase.
 2. **Settings → Pages → Source: Deploy from a branch**, rama `main`, carpeta `/ (root)` → **Save**.
 3. En uno o dos minutos queda en `https://TU-USUARIO.github.io/pizarra-lumi-v2/`.
 
