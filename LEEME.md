@@ -1,6 +1,8 @@
 # Pizarra Lumi
 
-App de aprendizaje adaptativo para 3° a 6° grado (Provincia de Buenos Aires): Matemática, Prácticas del Lenguaje e Inglés, con tutora de pistas sin IA, panel docente, tareas desde PDF y cursos con código.
+App de aprendizaje adaptativo para 3° a 6° grado (Provincia de Buenos Aires): Matemática, Prácticas del Lenguaje e Inglés, con tutora de pistas sin IA, panel docente, tareas desde PDF, evaluaciones y cursos con código.
+
+**Versión 2:** cada curso tiene grado (3° a 6°) e Inglés activable; 99 habilidades con diagnóstico por grado y repaso del grado anterior; evaluaciones con apertura, cierre, tiempo límite, intento único y nota. Para pasar de la versión 1 a la 2, seguí [PUBLICAR.md](PUBLICAR.md).
 
 Es un sitio estático (`index.html` + `config.js`) que guarda los datos en **Supabase**.
 
@@ -14,6 +16,7 @@ Es un sitio estático (`index.html` + `config.js`) que guarda los datos en **Sup
 | `supabase/migracion_v2.sql` | Versión 2: grado e Inglés por curso. Se ejecuta después de `schema.sql`; se puede repetir sin riesgo. |
 | `contenidos/<grado>/<materia>.js` | Habilidades, ejercicios y explicaciones de cada grado. Se cargan solo cuando hacen falta. |
 | `pruebas/` | Base local (PostgreSQL + PostgREST) y pruebas en navegador. |
+| `PUBLICAR.md` | Pasos para migrar la base y publicar la versión 2. |
 
 ## Puesta en marcha (unos 15 minutos)
 
@@ -65,5 +68,6 @@ window.LUMI_CONFIG = {
 ## Limitaciones conocidas
 
 - Las preguntas automáticas desde PDF son de lectura y vocabulario (sin IA): la docente debe revisarlas antes de enviar.
+- Las evaluaciones no tienen supervisión: el alumno puede abrir otras pestañas. El tiempo, el cierre y el intento único sí los controla la base.
 - Los PDF escaneados como foto no se pueden leer; se guarda solo el texto (hasta unos 15.000 caracteres), no el archivo.
 - No hay límite de intentos para adivinar códigos de curso (son 6 caracteres de 32 posibles: más de mil millones de combinaciones).
