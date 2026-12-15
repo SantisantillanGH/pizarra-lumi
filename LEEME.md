@@ -38,7 +38,7 @@ window.LUMI_CONFIG = {
 ```
 
 ### 3. Publicar con GitHub Pages
-1. Creá un repositorio **público** (por ejemplo `pizarra-lumi-3a6`) y subí estos archivos.
+1. Creá un repositorio **público** (por ejemplo `pizarra-lumi-v2`) y subí estos archivos.
 2. En el repositorio: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, rama `main`, carpeta `/ (root)` → **Save**.
 3. En uno o dos minutos la app queda en `https://TU-USUARIO.github.io/pizarra-lumi/`.
 
