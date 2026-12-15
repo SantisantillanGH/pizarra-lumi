@@ -1,6 +1,6 @@
 # Pizarra Lumi
 
-App de aprendizaje adaptativo para 4° grado (Provincia de Buenos Aires): Matemática, Prácticas del Lenguaje e Inglés, con tutora de pistas sin IA, panel docente, tareas desde PDF y cursos con código.
+App de aprendizaje adaptativo para 3° a 6° grado (Provincia de Buenos Aires): Matemática, Prácticas del Lenguaje e Inglés, con tutora de pistas sin IA, panel docente, tareas desde PDF y cursos con código.
 
 Es un sitio estático (`index.html` + `config.js`) que guarda los datos en **Supabase**.
 
@@ -11,13 +11,16 @@ Es un sitio estático (`index.html` + `config.js`) que guarda los datos en **Sup
 | `index.html` | La app completa (alumnos y docentes). |
 | `config.js` | URL y clave pública de tu proyecto de Supabase. Es lo único que hay que completar. |
 | `supabase/schema.sql` | Tablas, funciones y permisos de la base. Se pega una vez en Supabase. |
+| `supabase/migracion_v2.sql` | Versión 2: grado e Inglés por curso. Se ejecuta después de `schema.sql`; se puede repetir sin riesgo. |
+| `contenidos/<grado>/<materia>.js` | Habilidades, ejercicios y explicaciones de cada grado. Se cargan solo cuando hacen falta. |
+| `pruebas/` | Base local (PostgreSQL + PostgREST) y pruebas en navegador. |
 
 ## Puesta en marcha (unos 15 minutos)
 
 ### 1. Crear la base en Supabase
 1. Entrá a [supabase.com](https://supabase.com), creá una cuenta y un **proyecto nuevo** (plan gratuito).
 2. En **Region** elegí **South America (São Paulo)**.
-3. Cuando termine de crearse, abrí **SQL Editor → New query**, pegá todo el contenido de `supabase/schema.sql` y tocá **Run**. Tiene que decir *Success*.
+3. Cuando termine de crearse, abrí **SQL Editor → New query**, pegá todo el contenido de `supabase/schema.sql` y tocá **Run**. Tiene que decir *Success*. Después hacé lo mismo con `supabase/migracion_v2.sql`.
 4. Andá a **Project Settings → API** (o **Data API** / **API Keys**) y copiá:
    - **Project URL** (ej. `https://abcdefghijklm.supabase.co`)
    - la clave **anon** o **publishable**. Es pública: está pensada para ir en la página.

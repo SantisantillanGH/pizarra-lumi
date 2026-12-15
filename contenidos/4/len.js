@@ -1,0 +1,69 @@
+/* Pizarra Lumi · contenidos de 4° grado · Prácticas del Lenguaje
+   Fuente: Diseño Curricular PBA 2018 (segundo ciclo) y NAP. */
+LUMI.contenido(4,'len',({R,pick,mix,fmt,mc,near,enNum,nOr})=>({
+ habilidades:[
+  ["4-LEN-01","Leer con fluidez y localizar datos",[]],
+  ["4-LEN-02","Cuentos: personajes, conflicto y desenlace",["4-LEN-01"]],
+  ["4-LEN-03","Mitos y leyendas",["4-LEN-02"]],
+  ["4-LEN-04","Textos informativos: tema central",["4-LEN-01"]],
+  ["4-LEN-05","Inferir lo que no está escrito",["4-LEN-02"]],
+  ["4-LEN-06","Escribir una narración",["4-LEN-02"]],
+  ["4-LEN-07","Sustantivo, adjetivo y verbo",[]],
+  ["4-LEN-08","Ortografía básica",["4-LEN-07"]],
+  ["4-LEN-09","Puntuación y diálogo",["4-LEN-06"]]],
+ diag:["4-LEN-01","4-LEN-02","4-LEN-07"],
+ gen:{
+  '4-LEN-07':()=>{const W={sustantivo:['mesa','perro','escuela','río','ciudad','árbol','pelota','abuela','ventana','plaza'],adjetivo:['alto','feliz','rojo','rápido','enorme','suave','valiente','tranquilo','dulce','ruidoso'],verbo:['corre','salta','escribe','canta','duerme','come','juega','lee','nada','pinta']};const cls=pick(['sustantivo','adjetivo','verbo']);const others=Object.keys(W).filter(k=>k!==cls);return mc(`¿Qué palabra es un ${cls}?`,pick(W[cls]),[pick(W[others[0]]),pick(W[others[1]]),pick(W[others[0].length?others[1]:others[0]])],['Sustantivo: nombra. Adjetivo: dice cómo es. Verbo: dice qué hace.','Probá: "el/la ___" (sustantivo), "es muy ___" (adjetivo), "él ___" (verbo).','Descartá las que no encajan.'])},
+  '4-LEN-08':()=>{const w=pick([['bicicleta','vicicleta','bisicleta'],['vaso','baso','vazo'],['zapato','sapato','zapatto'],['cebolla','sebolla','ceboya'],['jirafa','girafa','jiraffa'],['hormiga','ormiga','hormija'],['llave','yave','llabe'],['canción','cancion','kanción'],['árbol','arbol','árvol'],['huevo','uevo','huebo'],['queso','keso','qeso'],['ballena','vallena','bayena'],['caballo','cavallo','cabayo']]);return mc('¿Qué palabra está bien escrita?',w[0],[w[1],w[2]],['Pensá en palabras de la misma familia.','Fijate en b/v, c/s/z, ll/y, h y tildes.','Leela despacio en voz baja: ¿cómo la viste escrita en un libro?'])}},
+ banco:{
+  '4-LEN-01':[
+   {"text":"El cóndor andino puede volar más de 300 kilómetros en un día sin mover casi las alas. Aprovecha las corrientes de aire caliente que suben desde las montañas.","q":"¿Cuántos kilómetros puede volar el cóndor en un día?","o":["Menos de 30","Más de 300","Exactamente 100","No lo dice"],"a":1,"h":["El dato está escrito en el texto. Buscá un número.","Leé de nuevo la primera oración.","Fijate la palabra que está antes del número."]},
+   {"text":"La biblioteca del barrio abre de lunes a viernes de 9 a 17. Los sábados abre solo a la mañana, de 9 a 13. Para llevar libros a casa hay que hacerse socio gratis.","q":"¿Hasta qué hora abre la biblioteca los sábados?","o":["Hasta las 17","Hasta las 13","Hasta las 9","No abre"],"a":1,"h":["Buscá la palabra \"sábados\".","Leé la oración completa donde aparece.","Fijate el segundo número de ese horario."]},
+   {"text":"El hornero construye su nido con barro y paja. El nido tiene forma de horno y una entrada lateral que protege a los pichones del viento.","q":"¿Con qué materiales construye el hornero su nido?","o":["Ramas y hojas","Barro y paja","Piedras","Plumas"],"a":1,"h":["Buscá la palabra \"construye\".","Lo que sigue a \"con\" son los materiales.","Son dos materiales."]}],
+  '4-LEN-02':[
+   {"text":"Tomás quería ganar la carrera de la escuela, pero el día anterior se torció el tobillo. Igual fue a alentar a sus compañeros. Cuando su amigo Bruno cruzó la meta, Tomás gritó más fuerte que nadie.","q":"¿Cuál es el conflicto del cuento?","o":["Bruno gana la carrera","Tomás se lastima y no puede correr","Tomás grita fuerte","Hay una carrera en la escuela"],"a":1,"h":["El conflicto es el problema que tiene el personaje.","¿Qué le impide a Tomás cumplir lo que quería?","El desenlace es cómo termina; el conflicto aparece antes."]},
+   {"text":"Lola encontró un gatito en la lluvia. Quería llevarlo a casa, pero su mamá era alérgica. Entonces habló con la vecina, que adoptó al gatito, y Lola lo visita todas las tardes.","q":"¿Cómo termina el cuento (desenlace)?","o":["Lola encuentra un gatito","La mamá es alérgica","La vecina adopta al gatito y Lola lo visita","Llueve mucho"],"a":2,"h":["El desenlace es cómo se resuelve el problema.","Fijate qué pasa al final del texto.","Buscá después de la palabra \"Entonces\"."]},
+   {"text":"Juan perdió la llave de su casa. La buscó en la escuela, en la plaza y en el kiosco. Cuando ya estaba por llorar, su perro apareció moviendo la cola… con la llave en la boca.","q":"¿Quién resuelve el problema?","o":["Juan","El kiosquero","El perro","La maestra"],"a":2,"h":["¿Quién aparece al final?","¿Quién tiene la llave?","Leé la última oración."]}],
+  '4-LEN-03':[
+   {"text":"Cuenta la leyenda guaraní que el yerbal nació cuando la diosa Luna, en agradecimiento a un anciano que la salvó, le regaló una planta para compartir con su pueblo.","q":"¿Qué intenta explicar esta leyenda?","o":["Por qué la Luna brilla","El origen de la yerba mate","Cómo cazaban los guaraníes","Por qué los ancianos son sabios"],"a":1,"h":["Las leyendas suelen explicar el origen de algo.","¿Qué \"nació\" según el texto?","Un yerbal es un campo de plantas de yerba."]},
+   {"text":"Los antiguos griegos contaban que Prometeo robó el fuego de los dioses para regalárselo a los humanos. Por eso fue castigado por Zeus.","q":"¿Qué tipo de texto es?","o":["Una noticia","Un mito","Una receta","Una carta"],"a":1,"h":["Aparecen dioses y explica el origen de algo.","Las recetas tienen ingredientes; las noticias, hechos reales.","Los mitos suelen tener dioses y héroes."]},
+   {"text":"Dice la leyenda que el ceibo nació cuando Anahí, una joven guaraní, fue castigada en el fuego. Al día siguiente, en ese lugar apareció un árbol con flores rojas.","q":"¿Qué explica esta leyenda?","o":["Por qué llueve","El origen de la flor del ceibo","Cómo se hace fuego","Quién era Zeus"],"a":1,"h":["Las leyendas explican el origen de algo.","¿Qué \"apareció\" al final?","Las flores del ceibo son rojas."]}],
+  '4-LEN-04':[
+   {"text":"Las abejas son muy importantes para la naturaleza. Cuando van de flor en flor transportan polen, y eso permite que las plantas den frutos. Sin abejas, habría menos frutas y verduras.","q":"¿Cuál es el tema central del texto?","o":["Las abejas pican","La importancia de las abejas para las plantas","Las frutas son ricas","Cómo se hace la miel"],"a":1,"h":["El tema central es la idea que se repite en todo el texto.","Leé la primera oración: muchas veces anuncia el tema.","Descartá las opciones que el texto no menciona."]},
+   {"text":"El agua cubre casi tres cuartas partes del planeta. Sin embargo, la mayor parte es salada. Por eso es importante cuidar el agua dulce que usamos para tomar y cocinar.","q":"¿Qué propone el texto?","o":["Tomar agua salada","Cuidar el agua dulce","Viajar al mar","Cocinar menos"],"a":1,"h":["Buscá la oración que empieza con \"Por eso\".","Esa oración dice la idea principal.","¿Qué hay que cuidar?"]},
+   {"text":"Los dinosaurios vivieron hace millones de años. Algunos eran enormes, como el Argentinosaurus, que medía más de 30 metros. Sus huesos fueron encontrados en Neuquén.","q":"¿Dónde se encontraron los huesos del Argentinosaurus?","o":["En Córdoba","En Neuquén","En Brasil","No lo dice"],"a":1,"h":["Buscá la palabra \"encontrados\".","Es el nombre de una provincia.","Leé la última oración."]}],
+  '4-LEN-05':[
+   {"text":"Martina abrió la puerta y se quedó quieta. El piso estaba lleno de barro y las cortinas, empapadas. \"Te dije que cerraras la ventana\", murmuró su abuela.","q":"¿Qué pasó antes de que Martina abriera la puerta?","o":["Hubo una fiesta","Entró la lluvia por la ventana abierta","La abuela limpió","Martina jugó en el patio"],"a":1,"h":["El texto no lo dice directamente. Buscá pistas.","Barro, cortinas empapadas… ¿qué moja las cosas?","¿Qué dice la abuela sobre la ventana?"]},
+   {"text":"Pedro se puso el abrigo, la bufanda y los guantes. Antes de salir, miró por la ventana: todo estaba blanco.","q":"¿Qué podemos inferir?","o":["Hace calor","Nevó","Es de noche","Pedro va a la playa"],"a":1,"h":["¿Para qué se usa bufanda y guantes?","\"Todo estaba blanco\": ¿qué cosa cubre todo de blanco?","Uní las dos pistas."]},
+   {"text":"Cuando la maestra entró, todos aplaudieron. En el pizarrón decía \"¡Feliz cumple!\" y había globos en las ventanas.","q":"¿Qué festejan?","o":["El fin de clases","El cumpleaños de la maestra","Un partido","El Día del Niño"],"a":1,"h":["¿Qué dice el pizarrón?","¿A quién aplauden cuando entra?","Uní las pistas."]}],
+  '4-LEN-06':[
+   {"q":"Escribí un cuento breve (4 o 5 oraciones) sobre un perro que se pierde en la plaza. Tiene que tener un problema y un final.","dev":1,"h":["Planificá: ¿quién es el perro, qué le pasa y cómo termina?","Usá conectores como \"un día\", \"de repente\", \"finalmente\".","Releé: ¿se entiende el problema y el final?"]},
+   {"q":"Escribí una carta corta (4 oraciones) a un amigo contándole qué hiciste el fin de semana.","dev":1,"h":["Empezá con un saludo: \"Querido…\".","Contá qué hiciste primero, después y al final.","Terminá con una despedida y tu nombre."]},
+   {"q":"Escribí cómo sigue esta historia (4 oraciones): \"Un día, al abrir la mochila, Sol encontró un mapa misterioso…\"","dev":1,"h":["¿Qué hace Sol con el mapa?","Agregá un problema: algo que sale mal.","Pensá un final y usá \"finalmente\"."]}],
+  '4-LEN-07':[
+   {"q":"En la oración \"El gato negro duerme en el sillón\", ¿cuál es el adjetivo?","o":["gato","negro","duerme","sillón"],"a":1,"h":["El adjetivo dice cómo es el sustantivo.","Primero encontrá el sustantivo: ¿de quién se habla?","¿Qué palabra describe al gato?"]},
+   {"q":"¿Qué palabra es un verbo?","o":["mesa","alegre","saltan","rápido"],"a":2,"h":["El verbo indica una acción.","Probá poner \"yo\" o \"ellos\" adelante.","¿Cuál se puede hacer?"]},
+   {"q":"En \"Las nubes grises tapan el sol\", ¿cuál es el verbo?","o":["nubes","grises","tapan","sol"],"a":2,"h":["El verbo dice qué hacen.","¿Qué hacen las nubes?","Probá: \"ellas ___\"."]},
+   {"q":"¿Qué palabra es un sustantivo?","o":["alto","corre","escuela","feliz"],"a":2,"h":["El sustantivo nombra personas, animales, cosas o lugares.","Probá poner \"la\" o \"el\" adelante.","¿Cuál es un lugar?"]}],
+  '4-LEN-08':[
+   {"q":"¿Qué palabra está bien escrita?","o":["vicicleta","bicicleta","bisicleta","bicicreta"],"a":1,"h":["Pensá en \"bici\".","Se escribe con b al principio.","La sílaba del medio es \"ci\"."]},
+   {"q":"¿Qué oración está bien escrita?","o":["ayer fui a la plaza.","Ayer fui a la plaza.","Ayer fui a la Plaza","ayer Fui a la plaza"],"a":1,"h":["Las oraciones empiezan con mayúscula.","Terminan con punto.","\"Plaza\" acá no es un nombre propio."]},
+   {"q":"¿Cuál está bien escrita?","o":["Canción","Cancion","Kanción","Canzión"],"a":0,"h":["Se escribe con c.","Termina en -ción.","Las palabras agudas terminadas en n llevan tilde."]}],
+  '4-LEN-09':[
+   {"q":"Corregí la puntuación y agregá raya de diálogo: hola abuela dijo martina perdón por la ventana","dev":1,"h":["El diálogo empieza con raya (—).","Los nombres propios van con mayúscula.","Después de lo que dice el personaje, otra raya antes de \"dijo\"."]},
+   {"q":"¿Qué oración tiene bien puesta la raya de diálogo?","o":["—Vamos al parque —dijo Ana.","Vamos al parque dijo Ana.","—Vamos al parque dijo Ana—","Vamos —al parque— dijo Ana."],"a":0,"h":["La raya va al empezar a hablar.","Otra raya separa lo que dice del narrador (\"dijo\").","Al final va punto."]},
+   {"q":"Agregá las comas: \"En la mochila tengo lápices goma regla y cuaderno.\"","dev":1,"h":["En una enumeración se separan los elementos con coma.","Antes de \"y\" no va coma.","Copiá la oración completa con las comas."]}]},
+ expl:{
+  '4-LEN-01':["Para encontrar un dato, buscá en el texto palabras de la pregunta.","Si preguntan \"¿cuántos?\", buscá un número."],
+  '4-LEN-02':["Un cuento tiene inicio (quién y dónde), conflicto (el problema) y desenlace (cómo termina).","En Caperucita: el conflicto es el lobo; el desenlace, cuando la rescatan."],
+  '4-LEN-03':["Los mitos y leyendas explican el origen de algo de la naturaleza o de una costumbre.","La leyenda del ceibo explica el origen de esa flor."],
+  '4-LEN-04':["El tema central es de qué trata todo el texto, no un detalle.","Si todas las oraciones hablan de abejas y plantas, el tema es la relación entre ellas."],
+  '4-LEN-05':["Inferir es descubrir algo que el texto no dice, uniendo pistas.","\"Entró con el paraguas mojado\": no dice que llueve, pero lo podemos inferir."],
+  '4-LEN-06':["Antes de escribir, planificá: personaje, problema y final. Después revisá.","\"Un día, Toby se perdió en la plaza. Buscó a su dueña por todos lados…\""],
+  '4-LEN-07':["Sustantivo: nombra. Adjetivo: dice cómo es. Verbo: dice qué hace.","\"El perro (sustantivo) grande (adjetivo) corre (verbo).\""],
+  '4-LEN-08':["Algunas palabras se aprenden con familias: bici, bicicleta, biciclo.","\"Vaca\" va con v; \"barco\" con b. Si dudás, buscá en el diccionario."],
+  '4-LEN-09':["El diálogo se escribe con raya (—) al empezar a hablar el personaje.","—Hola, abuela —dijo Martina."]},
+ chk:{
+  '4-LEN-06':[["Empieza con mayúscula",t=>/^[A-ZÁÉÍÓÚÑ¿¡—]/.test(t)],["Termina con punto",t=>/[.!?]$/.test(t)],["Tiene al menos 4 oraciones",t=>nOr(t)>=4],["Usa conectores (un día, de repente, finalmente…)",t=>/un día|de repente|entonces|finalmente|al final|después|luego/i.test(t)],["Cuenta un problema y un final",t=>/perd|busc|encontr|volv|final/i.test(t)]],
+  '4-LEN-09x':[["Usa raya de diálogo (—)",t=>/[—–]|^-|\s-\s?[A-Za-zÁ]/.test(t)],["\"Hola\" con mayúscula",t=>/Hola/.test(t)],["\"Martina\" con mayúscula",t=>/Martina/.test(t)],["Separa con coma o punto",t=>/[,.]/.test(t)]]}
+}));

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pizarra Lumi</title>
-<meta name="claude:search" content="Pizarra Lumi: app de aprendizaje adaptativo para 4° grado de primaria con Matemática, Prácticas del Lenguaje e Inglés. El alumno hace una evaluación diagnóstica, practica ejercicios que se adaptan a su nivel y consulta a una tutora que da pistas, explicaciones y ejemplos; cada docente tiene sus cursos con un código propio; el alumno entra al curso con el código o el enlace, elige su nombre y usa una clave de 4 números; el docente carga el curso, manda tareas desde un PDF, lee los textos y ve un panel con el avance de cada alumno, un mapa de calor por habilidad y alertas. Diseño colorido, adaptado a computadora y celular.">
+<meta name="claude:search" content="Pizarra Lumi: app de aprendizaje adaptativo para 3° a 6° grado de primaria con Matemática, Prácticas del Lenguaje e Inglés. El alumno hace una evaluación diagnóstica, practica ejercicios que se adaptan a su nivel y consulta a una tutora que da pistas, explicaciones y ejemplos; cada docente tiene sus cursos con un código propio; el alumno entra al curso con el código o el enlace, elige su nombre y usa una clave de 4 números; el docente carga el curso, manda tareas desde un PDF, lee los textos y ve un panel con el avance de cada alumno, un mapa de calor por habilidad y alertas. Diseño colorido, adaptado a computadora y celular.">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -198,39 +198,17 @@ button:disabled{opacity:.6;cursor:wait}
 <button class="fab" id="fab">Preguntarle a Lumi</button>
 <script>
 {
-/* ---------- Currículo: habilidades con requisitos previos ---------- */
+/* ---------- Currículo: cada grado y materia vive en contenidos/<grado>/<materia>.js y se carga cuando hace falta ---------- */
 const SUB={mat:{n:'Matemática',c:'var(--mat)',h:'#9fc0ff'},len:{n:'Prácticas del Lenguaje',c:'var(--len)',h:'#ffb0b2'},ing:{n:'Inglés',c:'var(--ing)',h:'#c8b4ff'}};
-const SK=[
- ['mat','MAT-01','Leer y escribir números hasta 100.000',[]],
- ['mat','MAT-02','Valor posicional',['MAT-01']],
- ['mat','MAT-03','Sumas y restas',['MAT-02']],
- ['mat','MAT-04','Multiplicación por una cifra',['MAT-03']],
- ['mat','MAT-05','División con divisor de una cifra',['MAT-04']],
- ['mat','MAT-06','Múltiplos y divisores',['MAT-04']],
- ['mat','MAT-07','Fracciones de uso frecuente',['MAT-05']],
- ['mat','MAT-08','Decimales con dinero',['MAT-07']],
- ['mat','MAT-09','Figuras geométricas',[]],
- ['mat','MAT-10','Medidas de tiempo, longitud y peso',['MAT-03']],
- ['len','LEN-01','Leer con fluidez y localizar datos',[]],
- ['len','LEN-02','Cuentos: personajes, conflicto y desenlace',['LEN-01']],
- ['len','LEN-03','Mitos y leyendas',['LEN-02']],
- ['len','LEN-04','Textos informativos: tema central',['LEN-01']],
- ['len','LEN-05','Inferir lo que no está escrito',['LEN-02']],
- ['len','LEN-06','Escribir una narración',['LEN-02']],
- ['len','LEN-07','Sustantivo, adjetivo y verbo',[]],
- ['len','LEN-08','Ortografía básica',['LEN-07']],
- ['len','LEN-09','Puntuación y diálogo',['LEN-06']],
- ['ing','ING-01','Greetings and introductions',[]],
- ['ing','ING-02','Numbers and colours',[]],
- ['ing','ING-03','Family and school',['ING-01']],
- ['ing','ING-04','Verb to be',['ING-01']],
- ['ing','ING-05','Have got',['ING-04']],
- ['ing','ING-06','Can / can\'t',['ING-04']],
- ['ing','ING-07','Daily routines and time',['ING-04','ING-02']],
- ['ing','ING-08','Reading short texts',['ING-03']]].map(([s,c,n,p])=>({s,c,n,p}));
-const byC=Object.fromEntries(SK.map(k=>[k.c,k]));
+const GRADOS=[3,4,5,6];
+// Materias con contenidos cargados en la carpeta contenidos/ para cada grado.
+const HAY={3:[],4:['mat','len','ing'],5:[],6:[]};
+const CV='2.0';
+let SK=[],DIAG=[],MATS=['mat','len','ing'],GRADO=4;
+const byC={},GEN={},BANK={},EXPL={},CHK={},REG={},CARGA={};
+window.LUMI={contenido(g,m,f){REG[g+'/'+m]=f}};
 
-/* ---------- Banco de ejercicios ---------- */
+/* ---------- Ayudas para armar ejercicios (las usan los archivos de contenidos) ---------- */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a.at(R(0,a.length-1));
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
@@ -240,72 +218,34 @@ const near=n=>[n+1,n-1,n+10,n-10,n+100].filter(x=>x>0);
 const UN=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve'];
 const EN1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],EN10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 const enNum=n=>n>=100?'one hundred':n<20?EN1.at(n):EN10.at(Math.floor(n/10))+(n%10?'-'+EN1.at(n%10):'');
-const GEN={
- 'MAT-01':()=>{const m=R(11,98),c=R(1,9)*100;const n=m*1000+c;return mc(`¿Cuál es el número "${fmt(m)} mil ${c}"?`,fmt(n),[fmt(m*100+c),fmt(m*1000+c*10),fmt(m*10000+c)],['Mirá la palabra "mil": todo lo que está antes son miles.','Después de los miles vienen 3 cifras: centenas, decenas y unidades.','Completá con ceros los lugares vacíos.'])},
- 'MAT-02':()=>{const n=R(10000,99999),d=String(n);const pos=R(0,2),names=['decena de mil','unidad de mil','centena'];return mc(`En el número ${fmt(n)}, ¿qué cifra está en el lugar de la ${names[pos]}?`,d[pos],[d[(pos+1)%5],d[(pos+3)%5],d[4],String((+d[pos]+1)%10)],['Contá los lugares desde la derecha: unidad, decena, centena, unidad de mil, decena de mil.','La cifra de más a la izquierda es la decena de mil.','Señalá con el dedo cada lugar.'])},
- 'MAT-03':()=>{const a=R(1200,4800),b=R(600,2900),t=a+b,v=R(0,2);
-  if(v===0)return mc(pick([`En una biblioteca hay ${fmt(a)} libros y llegan ${fmt(b)} más. ¿Cuántos libros hay ahora?`,`El sábado fueron ${fmt(a)} personas al museo y el domingo ${fmt(b)}. ¿Cuántas fueron en total?`,`Una fábrica hizo ${fmt(a)} alfajores a la mañana y ${fmt(b)} a la tarde. ¿Cuántos hizo en el día?`,`Un colectivo recorrió ${fmt(a)} km en marzo y ${fmt(b)} km en abril. ¿Cuántos km recorrió en total?`,`En la feria del libro se vendieron ${fmt(a)} cuentos y ${fmt(b)} revistas. ¿Cuántas cosas se vendieron?`]),fmt(t),near(t).map(fmt),['¿Se juntan o se sacan cantidades?','Podés sumar primero los miles y después el resto.','Revisá si "te llevaste" alguna decena o centena.']);
-  if(v===1)return mc(pick([`Un estadio tiene ${fmt(t)} asientos y ya se ocuparon ${fmt(b)}. ¿Cuántos quedan libres?`,`Un vivero tenía ${fmt(t)} plantas y vendió ${fmt(b)}. ¿Cuántas le quedan?`,`De un camino de ${fmt(t)} metros ya se asfaltaron ${fmt(b)}. ¿Cuántos metros faltan?`,`Un tanque tenía ${fmt(t)} litros y se usaron ${fmt(b)}. ¿Cuántos litros quedan?`]),fmt(a),near(a).map(fmt),['Si se ocupan, se venden o se usan, ¿la cantidad sube o baja?','Restá por partes: primero los miles, después lo demás.','Comprobá sumando: tu resultado + lo que se sacó tiene que dar el total.']);
-  return {q:pick([`Un club tenía ${fmt(t)} socios y se fueron ${fmt(b)}. ¿Cuántos socios quedan? Explicá cómo lo pensaste.`,`Martina quiere juntar $${fmt(t)} para una bici y ya tiene $${fmt(b)}. ¿Cuánto le falta? Explicá cómo lo pensaste.`,`Una escuela tiene ${fmt(t)} libros y prestó ${fmt(b)}. ¿Cuántos quedan en la biblioteca? Explicá cómo lo pensaste.`]),dev:1,ans:a,h:['¿La cantidad aumenta o disminuye?','Podés restar por partes: primero los miles, después lo demás.','Comprobá sumando: tu resultado + lo que se sacó tiene que dar el total.']}},
- 'MAT-04':()=>{const a=R(12,95),b=R(3,9);return mc(pick([`Una caja trae ${a} lápices. ¿Cuántos lápices hay en ${b} cajas?`,`Un micro lleva ${a} pasajeros. ¿Cuántos llevan ${b} micros iguales?`,`Cada paquete trae ${a} figuritas. ¿Cuántas figuritas hay en ${b} paquetes?`,`Un edificio tiene ${b} pisos con ${a} ventanas cada uno. ¿Cuántas ventanas tiene?`,`Una huerta tiene ${b} filas con ${a} lechugas cada una. ¿Cuántas lechugas hay?`,`Un álbum tiene ${b} páginas con ${a} figuritas en cada una. ¿Cuántas figuritas entran?`]),a*b,[a+b,a*b+b,a*b-a,a*(b-1)],[`Es como sumar ${a} muchas veces: ¿cuántas?`,`Separá ${a} en ${Math.floor(a/10)*10} + ${a%10} y multiplicá cada parte por ${b}.`,'Sumá los dos resultados parciales.'])},
- 'MAT-05':()=>{const b=R(3,9),c=R(12,48),t=b*c;return mc(pick([`Hay ${t} figuritas para repartir en partes iguales entre ${b} amigos. ¿Cuántas recibe cada uno?`,`La maestra reparte ${t} lápices en partes iguales entre ${b} mesas. ¿Cuántos van en cada mesa?`,`${t} chicos se dividen en ${b} equipos iguales. ¿Cuántos chicos hay en cada equipo?`,`Un camino de ${t} metros se divide en ${b} tramos iguales. ¿Cuánto mide cada tramo?`,`Se guardan ${t} huevos en cajas de a ${b}. ¿Cuántas cajas se llenan?`,`Un libro de ${t} páginas se lee en ${b} días, la misma cantidad por día. ¿Cuántas páginas por día?`]),c,[c+1,c-1,c+b,t-b],['Repartir en partes iguales es dividir.',`Buscá qué número multiplicado por ${b} da ${t}.`,'Podés partir el número en dos partes más fáciles de dividir.'])},
- 'MAT-06':()=>{const b=R(3,9),k=R(4,11);return Math.random()<.5?mc(`¿Cuál de estos números es múltiplo de ${b}?`,b*k,[b*k+1,b*k-1,b*k+2,b*(k+1)+1],[`Un múltiplo de ${b} está en la tabla del ${b}.`,`Recitá la tabla del ${b} hasta pasarte del número.`,'Si al dividir sobra algo, no es múltiplo.']):mc(`¿Cuál de estos números es divisor de ${b*k}?`,b,[b+1,b*k-1,b*k+1,b*k+2].filter(x=>(b*k)%x!==0),[`Un divisor de ${b*k} lo divide sin que sobre nada.`,'Probá dividir el número por cada opción.','Si sobra algo, no es divisor.'])},
- 'MAT-07':()=>{const f=pick([[2,'la mitad'],[4,'un cuarto'],[3,'un tercio']]),n=f[0]*R(3,15),r=n/f[0];return mc(pick([`¿Cuánto es ${f[1]} de ${n} caramelos?`,`Juan leyó ${f[1]} de un libro de ${n} páginas. ¿Cuántas páginas leyó?`,`En un grado de ${n} chicos, ${f[1]} va a natación. ¿Cuántos chicos van?`,`Una jarra alcanza para ${n} vasos. Si se sirve ${f[1]}, ¿cuántos vasos se sirvieron?`,`Sofía tiene ${n} figuritas y le regala ${f[1]} a su hermano. ¿Cuántas le regala?`]),r,[r+1,n*f[0],n-f[0],r+f[0]],[`${f[1]} significa partir en ${f[0]} partes iguales.`,`Dividí ${n} por ${f[0]}.`,'Comprobá: si sumás las partes, ¿te da el total?'])},
- 'MAT-08':()=>{const p=pick([['Un alfajor','un jugo'],['Un lápiz','una goma'],['Un pan','un sachet de leche'],['Un cuaderno','una regla'],['Una entrada al cine','un pochoclo']]),a=R(2,9)*100+R(0,3)*25,b=R(1,6)*100+R(1,3)*25;const s=(a+b)/100;const m=v=>'$ '+v.toFixed(2).replace('.',',');return mc(`${p[0]} cuesta ${m(a/100)} y ${p[1]} ${m(b/100)}. ¿Cuánto se paga en total?`,m(s),[m(s+1),m(s-0.25),m(s+0.5)],['Sumá primero los pesos enteros.','Después sumá los centavos. 100 centavos son 1 peso.','Juntá los dos resultados.'])},
- 'MAT-10':()=>{const v=R(0,3);if(v===0){const h=R(2,5);return mc(pick([`Una película dura ${h} horas. ¿Cuántos minutos son?`,`Un viaje en micro dura ${h} horas. ¿Cuántos minutos son?`]),h*60,[h*100,h*30,h*60+30,h*24],['¿Cuántos minutos tiene una hora?','Multiplicá las horas por 60.','Podés sumar 60 varias veces.'])}
-  if(v===1){const m=R(2,9);return mc(`Una cinta mide ${m} metros. ¿Cuántos centímetros son?`,m*100,[m*10,m*1000,m+100],['¿Cuántos centímetros tiene un metro?','1 metro = 100 centímetros.','Multiplicá los metros por 100.'])}
-  if(v===2){const k=R(2,6);return mc(`Una bolsa de harina pesa ${k} kilos. ¿Cuántos gramos son?`,k*1000,[k*100,k*10,k*1000+100],['¿Cuántos gramos tiene un kilo?','1 kilo = 1.000 gramos.','Multiplicá los kilos por 1.000.'])}
-  const w=R(2,6);return mc(`Faltan ${w} semanas para las vacaciones. ¿Cuántos días son?`,w*7,[w*5,w*10,w*7+1],['¿Cuántos días tiene una semana?','Una semana tiene 7 días.','Multiplicá las semanas por 7.'])},
- 'ING-02':()=>{if(Math.random()<.5){const n=R(11,99);const w=enNum(n);return mc(`How do you write ${n} in English?`,w,[enNum(n+1),enNum(n%10?n+10>99?n-10:n+10:n+1),enNum(n-1),n>=40&&n<50?w.replace('forty','fourty'):enNum(n+2)],['Primero las decenas (twenty, thirty, forty…), después las unidades.','Las decenas terminan en -ty.','Entre las decenas y las unidades va un guion: twenty-one.'])}
-  const c=pick([['the sun','yellow'],['grass','green'],['snow','white'],['a tomato','red'],['an orange','orange'],['chocolate','brown'],['the night sky','black'],['the sea','blue'],['a banana','yellow'],['a frog','green']]);return mc(`What colour is ${c[0]}?`,c[1],['yellow','green','white','red','orange','brown','black','blue','pink','purple'].filter(x=>x!==c[1]).sort(()=>Math.random()-.5).slice(0,3),['¿De qué color es en la vida real?','Yellow = amarillo, green = verde, red = rojo, blue = azul.','White = blanco, black = negro, brown = marrón.'])},
- 'ING-03':()=>{const v=pick([['mother','mamá'],['father','papá'],['sister','hermana'],['brother','hermano'],['grandmother','abuela'],['grandfather','abuelo'],['cousin','primo o prima'],['pencil','lápiz'],['rubber','goma de borrar'],['ruler','regla'],['book','libro'],['teacher','maestra o maestro'],['window','ventana'],['door','puerta'],['desk','pupitre'],['schoolbag','mochila']]);const all=['mamá','papá','hermana','hermano','abuela','abuelo','primo o prima','lápiz','goma de borrar','regla','libro','maestra o maestro','ventana','puerta','pupitre','mochila'];return mc(`¿Qué significa "${v[0]}"?`,v[1],all.filter(x=>x!==v[1]).sort(()=>Math.random()-.5).slice(0,3),['Pensá si es una persona de la familia o algo del aula.','Fijate si se parece a alguna palabra que ya conocés.','Descartá las opciones que seguro no son.'])},
- 'ING-04':()=>{const s=pick([['I','am'],['You','are'],['He','is'],['She','is'],['It','is'],['We','are'],['They','are'],['My mum','is'],['Tom and Ana','are'],['The dog','is']]),c=pick(['happy.','at school.','in the park.','hungry.','tired.','from Argentina.','in the classroom.']);return mc(`Complete: "${s[0]} ___ ${c}"`,s[1],['am','is','are','be'].filter(x=>x!==s[1]),['I am · you are · he/she/it is · we/they are.','¿El sujeto es una persona, varias o "I"?','Una sola persona o cosa (he, she, it): is.'])},
- 'ING-05':()=>{const s=pick([['I','have'],['You','have'],['He','has'],['She','has'],['It','has'],['We','have'],['They','have'],['My cat','has'],['Juan','has'],['My cousins','have']]),o=pick(['got a red bike.','got two brothers.','got long hair.','got a big garden.','got blue eyes.','got a new pencil case.']);return mc(`Complete: "${s[0]} ___ ${o}"`,s[1],['have','has','is','are'].filter(x=>x!==s[1]),['I, you, we, they: have got.','He, she, it: has got.','¿El sujeto es una sola persona o cosa?'])},
- 'ING-06':()=>{const a=pick([['A fish','swim',1],['A fish','fly',0],['A bird','fly',1],['A dog','read',0],['A monkey','climb trees',1],['A cat','talk',0],['A horse','run fast',1],['A snake','walk',0],['A baby','drive a car',0],['A duck','swim',1]]);const r=a[2]?'can':"can't";return mc(`Complete: "${a[0]} ___ ${a[1]}."`,r,[a[2]?"can't":'can','is','has'],['Can = puede. Can\'t = no puede.','Pensá: ¿ese animal puede hacer eso en la vida real?',`${a[1]} quiere decir una acción.`])},
- 'ING-07':()=>{const h=R(1,12),half=Math.random()<.5,f=n=>enNum(n),tm=(x,m)=>`${x}:${m?'30':'00'}`;return mc(half?`What time is it? It's half past ${f(h)}.`:`What time is it? It's ${f(h)} o'clock.`,tm(h,half),[tm(h,!half),tm(h%12+1,half),tm(h===1?12:h-1,!half)],['O\'clock = en punto. Half past = y media.',`${f(h)} es el número ${h}.`,'Buscá la hora que tenga ese número y esos minutos.'])},
- 'LEN-07':()=>{const W={sustantivo:['mesa','perro','escuela','río','ciudad','árbol','pelota','abuela','ventana','plaza'],adjetivo:['alto','feliz','rojo','rápido','enorme','suave','valiente','tranquilo','dulce','ruidoso'],verbo:['corre','salta','escribe','canta','duerme','come','juega','lee','nada','pinta']};const cls=pick(['sustantivo','adjetivo','verbo']);const others=Object.keys(W).filter(k=>k!==cls);return mc(`¿Qué palabra es un ${cls}?`,pick(W[cls]),[pick(W[others[0]]),pick(W[others[1]]),pick(W[others[0].length?others[1]:others[0]])],['Sustantivo: nombra. Adjetivo: dice cómo es. Verbo: dice qué hace.','Probá: "el/la ___" (sustantivo), "es muy ___" (adjetivo), "él ___" (verbo).','Descartá las que no encajan.'])},
- 'LEN-08':()=>{const w=pick([['bicicleta','vicicleta','bisicleta'],['vaso','baso','vazo'],['zapato','sapato','zapatto'],['cebolla','sebolla','ceboya'],['jirafa','girafa','jiraffa'],['hormiga','ormiga','hormija'],['llave','yave','llabe'],['canción','cancion','kanción'],['árbol','arbol','árvol'],['huevo','uevo','huebo'],['queso','keso','qeso'],['ballena','vallena','bayena'],['caballo','cavallo','cabayo']]);return mc('¿Qué palabra está bien escrita?',w[0],[w[1],w[2]],['Pensá en palabras de la misma familia.','Fijate en b/v, c/s/z, ll/y, h y tildes.','Leela despacio en voz baja: ¿cómo la viste escrita en un libro?'])},
-};
-const BANK={
- 'MAT-09':[{q:'¿Qué figura tiene 4 lados iguales y 4 ángulos rectos?',o:['Rectángulo','Cuadrado','Rombo','Trapecio'],a:1,h:['Pensá en las dos condiciones: lados iguales y ángulos rectos.','El rectángulo tiene ángulos rectos, pero ¿sus lados son todos iguales?','El rombo tiene lados iguales, pero ¿ángulos rectos?']},{q:'En una circunferencia, el segmento que va del centro a cualquier punto del borde se llama…',o:['Diámetro','Radio','Cuerda','Arco'],a:1,h:['Hay uno que pasa por el centro de lado a lado y otro que es la mitad.','El diámetro cruza toda la circunferencia.','Buscá el que va solo del centro al borde.']}],
- 'LEN-01':[{text:'El cóndor andino puede volar más de 300 kilómetros en un día sin mover casi las alas. Aprovecha las corrientes de aire caliente que suben desde las montañas.',q:'¿Cuántos kilómetros puede volar el cóndor en un día?',o:['Menos de 30','Más de 300','Exactamente 100','No lo dice'],a:1,h:['El dato está escrito en el texto. Buscá un número.','Leé de nuevo la primera oración.','Fijate la palabra que está antes del número.']}],
- 'LEN-02':[{text:'Tomás quería ganar la carrera de la escuela, pero el día anterior se torció el tobillo. Igual fue a alentar a sus compañeros. Cuando su amigo Bruno cruzó la meta, Tomás gritó más fuerte que nadie.',q:'¿Cuál es el conflicto del cuento?',o:['Bruno gana la carrera','Tomás se lastima y no puede correr','Tomás grita fuerte','Hay una carrera en la escuela'],a:1,h:['El conflicto es el problema que tiene el personaje.','¿Qué le impide a Tomás cumplir lo que quería?','El desenlace es cómo termina; el conflicto aparece antes.']}],
- 'LEN-03':[{text:'Cuenta la leyenda guaraní que el yerbal nació cuando la diosa Luna, en agradecimiento a un anciano que la salvó, le regaló una planta para compartir con su pueblo.',q:'¿Qué intenta explicar esta leyenda?',o:['Por qué la Luna brilla','El origen de la yerba mate','Cómo cazaban los guaraníes','Por qué los ancianos son sabios'],a:1,h:['Las leyendas suelen explicar el origen de algo.','¿Qué "nació" según el texto?','Un yerbal es un campo de plantas de yerba.']}],
- 'LEN-04':[{text:'Las abejas son muy importantes para la naturaleza. Cuando van de flor en flor transportan polen, y eso permite que las plantas den frutos. Sin abejas, habría menos frutas y verduras.',q:'¿Cuál es el tema central del texto?',o:['Las abejas pican','La importancia de las abejas para las plantas','Las frutas son ricas','Cómo se hace la miel'],a:1,h:['El tema central es la idea que se repite en todo el texto.','Leé la primera oración: muchas veces anuncia el tema.','Descartá las opciones que el texto no menciona.']}],
- 'LEN-05':[{text:'Martina abrió la puerta y se quedó quieta. El piso estaba lleno de barro y las cortinas, empapadas. "Te dije que cerraras la ventana", murmuró su abuela.',q:'¿Qué pasó antes de que Martina abriera la puerta?',o:['Hubo una fiesta','Entró la lluvia por la ventana abierta','La abuela limpió','Martina jugó en el patio'],a:1,h:['El texto no lo dice directamente. Buscá pistas.','Barro, cortinas empapadas… ¿qué moja las cosas?','¿Qué dice la abuela sobre la ventana?']}],
- 'LEN-06':[{q:'Escribí un cuento breve (4 o 5 oraciones) sobre un perro que se pierde en la plaza. Tiene que tener un problema y un final.',dev:1,h:['Planificá: ¿quién es el perro, qué le pasa y cómo termina?','Usá conectores como "un día", "de repente", "finalmente".','Releé: ¿se entiende el problema y el final?']}],
- 'LEN-07':[{q:'En la oración "El gato negro duerme en el sillón", ¿cuál es el adjetivo?',o:['gato','negro','duerme','sillón'],a:1,h:['El adjetivo dice cómo es el sustantivo.','Primero encontrá el sustantivo: ¿de quién se habla?','¿Qué palabra describe al gato?']},{q:'¿Qué palabra es un verbo?',o:['mesa','alegre','saltan','rápido'],a:2,h:['El verbo indica una acción.','Probá poner "yo" o "ellos" adelante.','¿Cuál se puede hacer?']}],
- 'LEN-08':[{q:'¿Qué palabra está bien escrita?',o:['vicicleta','bicicleta','bisicleta','bicicreta'],a:1,h:['Pensá en "bici".','Se escribe con b al principio.','La sílaba del medio es "ci".']}],
- 'LEN-09':[{q:'Corregí la puntuación y agregá raya de diálogo: hola abuela dijo martina perdón por la ventana',dev:1,h:['El diálogo empieza con raya (—).','Los nombres propios van con mayúscula.','Después de lo que dice el personaje, otra raya antes de "dijo".']}],
- 'ING-01':[{q:'Choose the correct answer: "What\'s your name?"',o:['I\'m fine','My name is Ana','I\'m nine','Goodbye'],a:1,h:['"Name" significa nombre.','La pregunta es "¿Cómo te llamás?".','Buscá la respuesta que dice un nombre.']}],
- 'ING-02':[{q:'How do you write 15 in English?',o:['fifty','fifteen','five','fourteen'],a:1,h:['Los números del 13 al 19 terminan en "-teen".','"Five" es 5.','Fifty es 50: termina en "-ty".']},{q:'The sun is…',o:['blue','yellow','green','black'],a:1,h:['¿De qué color es el sol?','Yellow = amarillo.','Blue = azul, green = verde.']}],
- 'ING-03':[{q:'My mother\'s mother is my…',o:['sister','grandmother','aunt','cousin'],a:1,h:['Es la mamá de tu mamá.','"Grand" se usa para abuelos.','Grandmother = abuela.']}],
- 'ING-04':[{q:'Complete: "She ___ my friend."',o:['am','is','are','be'],a:1,h:['I am, you are, he/she is…','"She" es ella: una sola persona.','Con he, she, it usamos "is".']}],
- 'ING-05':[{q:'Complete: "My dog ___ got a long tail."',o:['have','has','is','are'],a:1,h:['Con I, you, we, they: have got.','Con he, she, it: has got.','"My dog" es "it".']},{q:'Describe your favourite animal in 2 sentences. Use "It has got…" and a colour.',dev:1,h:['Ejemplo: "My cat is grey. It has got green eyes."','Usá colores: black, white, brown…','Revisá mayúscula y punto.']}],
- 'ING-06':[{text:'My name is Tom. I can swim and I can ride a bike. I can\'t play the guitar, but my sister can!',q:'What can\'t Tom do?',o:['Swim','Ride a bike','Play the guitar','Read'],a:2,h:['"Can\'t" significa "no puede".','¿Qué viene después de "can\'t"?','Play the guitar = tocar la guitarra.']}],
- 'ING-07':[{q:'"I get up at seven o\'clock." What time does he get up?',o:['7:00','11:00','7:30','6:00'],a:0,h:['"Seven" es 7.','"O\'clock" es "en punto".','Buscá las 7 en punto.']}],
- 'ING-08':[{text:'Hi! I\'m Lucy. I\'m ten. I\'ve got a brother, Sam. We live in a small house with a big garden and two cats.',q:'How many cats have they got?',o:['One','Two','Three','None'],a:1,h:['Buscá la palabra "cats".','Mirá el número que está antes.','Two = 2.']}]};
-
-const MORE={
- 'MAT-09':[{q:'¿Cuántos lados tiene un hexágono?',o:['5','6','8','4'],a:1,h:['"Hexa" quiere decir seis.','Pentágono tiene 5, octógono 8.','Contá los lados de una celda de panal de abejas.']},{q:'Un triángulo que tiene sus 3 lados iguales se llama…',o:['Escaleno','Isósceles','Equilátero','Rectángulo'],a:2,h:['"Equi" significa igual.','Isósceles tiene 2 lados iguales.','Escaleno no tiene lados iguales.']},{q:'Si el radio de una circunferencia mide 4 cm, ¿cuánto mide el diámetro?',o:['2 cm','4 cm','8 cm','16 cm'],a:2,h:['El diámetro cruza toda la circunferencia pasando por el centro.','El diámetro son dos radios.','4 + 4 = ?']}],
- 'LEN-01':[{text:'La biblioteca del barrio abre de lunes a viernes de 9 a 17. Los sábados abre solo a la mañana, de 9 a 13. Para llevar libros a casa hay que hacerse socio gratis.',q:'¿Hasta qué hora abre la biblioteca los sábados?',o:['Hasta las 17','Hasta las 13','Hasta las 9','No abre'],a:1,h:['Buscá la palabra "sábados".','Leé la oración completa donde aparece.','Fijate el segundo número de ese horario.']},{text:'El hornero construye su nido con barro y paja. El nido tiene forma de horno y una entrada lateral que protege a los pichones del viento.',q:'¿Con qué materiales construye el hornero su nido?',o:['Ramas y hojas','Barro y paja','Piedras','Plumas'],a:1,h:['Buscá la palabra "construye".','Lo que sigue a "con" son los materiales.','Son dos materiales.']}],
- 'LEN-02':[{text:'Lola encontró un gatito en la lluvia. Quería llevarlo a casa, pero su mamá era alérgica. Entonces habló con la vecina, que adoptó al gatito, y Lola lo visita todas las tardes.',q:'¿Cómo termina el cuento (desenlace)?',o:['Lola encuentra un gatito','La mamá es alérgica','La vecina adopta al gatito y Lola lo visita','Llueve mucho'],a:2,h:['El desenlace es cómo se resuelve el problema.','Fijate qué pasa al final del texto.','Buscá después de la palabra "Entonces".']},{text:'Juan perdió la llave de su casa. La buscó en la escuela, en la plaza y en el kiosco. Cuando ya estaba por llorar, su perro apareció moviendo la cola… con la llave en la boca.',q:'¿Quién resuelve el problema?',o:['Juan','El kiosquero','El perro','La maestra'],a:2,h:['¿Quién aparece al final?','¿Quién tiene la llave?','Leé la última oración.']}],
- 'LEN-03':[{text:'Los antiguos griegos contaban que Prometeo robó el fuego de los dioses para regalárselo a los humanos. Por eso fue castigado por Zeus.',q:'¿Qué tipo de texto es?',o:['Una noticia','Un mito','Una receta','Una carta'],a:1,h:['Aparecen dioses y explica el origen de algo.','Las recetas tienen ingredientes; las noticias, hechos reales.','Los mitos suelen tener dioses y héroes.']},{text:'Dice la leyenda que el ceibo nació cuando Anahí, una joven guaraní, fue castigada en el fuego. Al día siguiente, en ese lugar apareció un árbol con flores rojas.',q:'¿Qué explica esta leyenda?',o:['Por qué llueve','El origen de la flor del ceibo','Cómo se hace fuego','Quién era Zeus'],a:1,h:['Las leyendas explican el origen de algo.','¿Qué "apareció" al final?','Las flores del ceibo son rojas.']}],
- 'LEN-04':[{text:'El agua cubre casi tres cuartas partes del planeta. Sin embargo, la mayor parte es salada. Por eso es importante cuidar el agua dulce que usamos para tomar y cocinar.',q:'¿Qué propone el texto?',o:['Tomar agua salada','Cuidar el agua dulce','Viajar al mar','Cocinar menos'],a:1,h:['Buscá la oración que empieza con "Por eso".','Esa oración dice la idea principal.','¿Qué hay que cuidar?']},{text:'Los dinosaurios vivieron hace millones de años. Algunos eran enormes, como el Argentinosaurus, que medía más de 30 metros. Sus huesos fueron encontrados en Neuquén.',q:'¿Dónde se encontraron los huesos del Argentinosaurus?',o:['En Córdoba','En Neuquén','En Brasil','No lo dice'],a:1,h:['Buscá la palabra "encontrados".','Es el nombre de una provincia.','Leé la última oración.']}],
- 'LEN-05':[{text:'Pedro se puso el abrigo, la bufanda y los guantes. Antes de salir, miró por la ventana: todo estaba blanco.',q:'¿Qué podemos inferir?',o:['Hace calor','Nevó','Es de noche','Pedro va a la playa'],a:1,h:['¿Para qué se usa bufanda y guantes?','"Todo estaba blanco": ¿qué cosa cubre todo de blanco?','Uní las dos pistas.']},{text:'Cuando la maestra entró, todos aplaudieron. En el pizarrón decía "¡Feliz cumple!" y había globos en las ventanas.',q:'¿Qué festejan?',o:['El fin de clases','El cumpleaños de la maestra','Un partido','El Día del Niño'],a:1,h:['¿Qué dice el pizarrón?','¿A quién aplauden cuando entra?','Uní las pistas.']}],
- 'LEN-06':[{q:'Escribí una carta corta (4 oraciones) a un amigo contándole qué hiciste el fin de semana.',dev:1,h:['Empezá con un saludo: "Querido…".','Contá qué hiciste primero, después y al final.','Terminá con una despedida y tu nombre.']},{q:'Escribí cómo sigue esta historia (4 oraciones): "Un día, al abrir la mochila, Sol encontró un mapa misterioso…"',dev:1,h:['¿Qué hace Sol con el mapa?','Agregá un problema: algo que sale mal.','Pensá un final y usá "finalmente".']}],
- 'LEN-07':[{q:'En "Las nubes grises tapan el sol", ¿cuál es el verbo?',o:['nubes','grises','tapan','sol'],a:2,h:['El verbo dice qué hacen.','¿Qué hacen las nubes?','Probá: "ellas ___".']},{q:'¿Qué palabra es un sustantivo?',o:['alto','corre','escuela','feliz'],a:2,h:['El sustantivo nombra personas, animales, cosas o lugares.','Probá poner "la" o "el" adelante.','¿Cuál es un lugar?']}],
- 'LEN-08':[{q:'¿Qué oración está bien escrita?',o:['ayer fui a la plaza.','Ayer fui a la plaza.','Ayer fui a la Plaza','ayer Fui a la plaza'],a:1,h:['Las oraciones empiezan con mayúscula.','Terminan con punto.','"Plaza" acá no es un nombre propio.']},{q:'¿Cuál está bien escrita?',o:['Canción','Cancion','Kanción','Canzión'],a:0,h:['Se escribe con c.','Termina en -ción.','Las palabras agudas terminadas en n llevan tilde.']}],
- 'LEN-09':[{q:'¿Qué oración tiene bien puesta la raya de diálogo?',o:['—Vamos al parque —dijo Ana.','Vamos al parque dijo Ana.','—Vamos al parque dijo Ana—','Vamos —al parque— dijo Ana.'],a:0,h:['La raya va al empezar a hablar.','Otra raya separa lo que dice del narrador ("dijo").','Al final va punto.']},{q:'Agregá las comas: "En la mochila tengo lápices goma regla y cuaderno."',dev:1,h:['En una enumeración se separan los elementos con coma.','Antes de "y" no va coma.','Copiá la oración completa con las comas.']}],
- 'ING-01':[{q:'"Good morning!" se usa…',o:['A la noche','A la mañana','Para despedirse','Para preguntar el nombre'],a:1,h:['"Morning" es mañana.','"Good night" es para la noche.','Es un saludo.']},{q:'Complete: "How old ___ you?"',o:['is','are','am','be'],a:1,h:['Con "you" usamos "are".','I am, you are…','La pregunta es "¿cuántos años tenés?".']}],
- 'ING-02':[{q:'Green + yellow are…',o:['colours','numbers','animals','days'],a:0,h:['Green = verde, yellow = amarillo.','¿Qué son verde y amarillo?','Colours = colores.']},{q:'How do you say 40 in English?',o:['fourteen','forty','four','fourty'],a:1,h:['Las decenas terminan en -ty.','Ojo: se escribe sin "u".','Fourteen es 14.']}],
- 'ING-03':[{q:'In the classroom you write with a…',o:['pencil','window','door','board'],a:0,h:['¿Con qué escribís?','Pencil = lápiz.','Window = ventana.']},{q:'My father\'s son is my…',o:['sister','brother','uncle','father'],a:1,h:['Es el hijo de tu papá, pero no sos vos.','Brother = hermano.','Sister es hermana.']}],
- 'ING-04':[{q:'Complete: "We ___ friends."',o:['is','am','are','be'],a:2,h:['We = nosotros.','Con we, you, they usamos "are".','I am, she is, we…']},{q:'Complete: "I ___ nine years old."',o:['am','is','are','be'],a:0,h:['Con "I" usamos "am".','I am = yo soy / yo tengo (edad).','Es la única forma con I.']}],
- 'ING-05':[{q:'Complete: "I ___ got two sisters."',o:['has','have','am','is'],a:1,h:['Con I usamos "have got".','"Has got" es para he, she, it.','I have…']}],
- 'ING-06':[{q:'A fish can…',o:['fly','swim','climb trees','read'],a:1,h:['¿Qué hace un pez?','Swim = nadar.','Fly = volar.']},{q:'Complete: "Birds ___ fly."',o:['can','can\'t','is','has'],a:0,h:['¿Los pájaros pueden volar?','Can = puede.','Can\'t = no puede.']}],
- 'ING-07':[{q:'"I have breakfast" means…',o:['Ceno','Desayuno','Almuerzo','Duermo'],a:1,h:['Breakfast es la primera comida del día.','Lunch = almuerzo, dinner = cena.','"Have breakfast" = desayunar.']},{q:'What time is it? It\'s half past four.',o:['4:00','4:30','4:15','5:30'],a:1,h:['"Half" es media.','"Past four" = después de las cuatro.','Cuatro y media.']}],
- 'ING-08':[{text:'This is Max. He is a dog. He is brown and white. He can run very fast but he can\'t swim.',q:'What colour is Max?',o:['Black','Brown and white','Grey','Yellow'],a:1,h:['Buscá la palabra "colour" o colores.','Leé la tercera oración.','Brown = marrón, white = blanco.']},{text:'My name is Ana. I live in Buenos Aires. I go to school at eight o\'clock. My favourite subject is Maths.',q:'What is Ana\'s favourite subject?',o:['English','Maths','Art','Music'],a:1,h:['Buscá "favourite subject".','Subject = materia.','Leé la última oración.']}]};
-for(const k in MORE)BANK[k]=(BANK[k]||[]).concat(MORE[k]);
+const nOr=t=>(t.match(/[.!?]+/g)||[]).length;
+const H={R,pick,mix,fmt,mc,near,enNum,nOr};
+function cargar(g,m){const k=g+'/'+m;return CARGA[k]||(CARGA[k]=new Promise((ok,ko)=>{
+ const s=document.createElement('script');s.src=`contenidos/${g}/${m}.js?v=${CV}`;
+ s.onerror=()=>{delete CARGA[k];s.remove();ko(Object.assign(new Error('sin_contenido'),{code:'sin_contenido'}))};
+ s.onload=()=>{const f=REG[k];if(typeof f!=='function')return s.onerror();const c=f(H);
+  c.habilidades=c.habilidades.map(([code,n,p])=>({s:m,c:code,n,p,g:+g}));c.habilidades.forEach(x=>{byC[x.c]=x});
+  Object.assign(GEN,c.gen||{});Object.assign(BANK,c.banco||{});Object.assign(EXPL,c.expl||{});Object.assign(CHK,c.chk||{});REG[k]=c;ok(c)};
+ document.head.append(s)}))}
+// Carga los contenidos del grado del curso (y los requisitos que vienen de grados anteriores).
+async function usarGrado(c){
+ const g=+(c&&c.grado)||4,ms=['mat','len'].concat(c&&c.ingles===false?[]:['ing']).filter(m=>(HAY[g]||[]).includes(m));
+ const L=await Promise.all(ms.map(m=>cargar(g,m)));
+ const prev=new Set();L.forEach(x=>x.habilidades.forEach(k=>k.p.forEach(p=>{if(!byC[p]){const [pg,ps]=p.split('-');prev.add(pg+'/'+ps.toLowerCase())}})));
+ await Promise.all([...prev].map(x=>{const [pg,pm]=x.split('/');return cargar(pg,pm).catch(()=>null)}));
+ GRADO=g;MATS=ms;SK=L.flatMap(x=>x.habilidades);DIAG=L.flatMap(x=>x.diag||[]);
+}
+// Los avances guardados por la versión 1 usan códigos sin grado (MAT-01): son de 4° grado.
+const V1=/^(MAT|LEN|ING)-\d\d$/,v2c=c=>V1.test(c)?'4-'+c:c;
+function normEstado(e){
+ if(!e||typeof e!=='object')return {};const o={...e};
+ if(o.m)o.m=Object.fromEntries(Object.entries(o.m).map(([k,v])=>[v2c(k),v]));
+ if(Array.isArray(o.hist))o.hist=o.hist.map(h=>h&&h.sk?{...h,sk:v2c(h.sk)}:h);
+ if(Array.isArray(o.ultSk))o.ultSk=o.ultSk.map(v2c);
+ if(Array.isArray(o.vistos))o.vistos=o.vistos.map(v=>String(v).replace(/^(MAT|LEN|ING)-\d\d\|/,x=>'4-'+x));
+ if(Array.isArray(o.textos))o.textos=o.textos.map(t=>t&&t.sk?{...t,sk:v2c(t.sk)}:t);
+ return o;
+}
 const keyOf=X=>X.sk+'|'+(X.text||'').slice(0,30)+'|'+X.q+'|'+(X.o?X.o[X.a]:'');
 function item(code,s){const seen=(s&&s.vistos)||[];const g=GEN[code];
  const b=(BANK[code]||[]).map(x=>({...x,sk:code})),fresh=b.filter(x=>!seen.includes(keyOf(x)));
@@ -335,7 +275,7 @@ const courseLink=cid=>location.href.split('#')[0]+'#curso-'+cursos[cid].codigo;
 const CS=()=>Object.entries(students).filter(([,s])=>s.curso===cId);
 const myCursos=()=>Object.entries(cursos).sort((a,b)=>(a[1].div+a[1].turno).localeCompare(b[1].div+b[1].turno));
 const OWN=['nombre','curso','tiene_clave'];
-const fromRow=(a,curso)=>({...(a.estado||{}),nombre:a.nombre,curso:a.curso||curso,tiene_clave:a.tiene_clave});
+const fromRow=(a,curso)=>({...normEstado(a.estado),nombre:a.nombre,curso:a.curso||curso,tiene_clave:a.tiene_clave});
 const estadoOf=s=>{const e={};for(const k in s)if(!OWN.includes(k))e[k]=s[k];return e};
 let saveT=null,saving=Promise.resolve();
 function save(id){if(role!=='al'||id!==me)return;const s=students[id];s.hist=(s.hist||[]).slice(-40);clearTimeout(saveT);saveT=setTimeout(flush,700)}
@@ -343,13 +283,13 @@ function flush(){clearTimeout(saveT);saveT=null;if(role!=='al'||!tok||!students[
 addEventListener('pagehide',()=>{if(saveT)flush()});
 function addAlert(a){if(role==='al')api('alerta_crear',{p_token:tok,p_texto:a.texto}).catch(()=>{})}
 async function loadCursos(){const d=await api('docente_cursos',{p_token:tok});usuario=d.usuario;cursos={};d.cursos.forEach(c=>{cursos[c.id]=c})}
-async function loadCourse(cid){const d=await api('curso_panel',{p_token:tok,p_curso:cid});cursos[cid]={...cursos[cid],...d.curso};cId=cid;setK('lumi-dcurso',cid);students={};d.alumnos.forEach(a=>{students[a.id]=fromRow(a,cid)});tareas={};d.tareas.forEach(t=>{tareas[t.id]=t});alerts=d.alertas}
+async function loadCourse(cid){const d=await api('curso_panel',{p_token:tok,p_curso:cid});cursos[cid]={...cursos[cid],...d.curso};await usarGrado(cursos[cid]);cId=cid;setK('lumi-dcurso',cid);students={};d.alumnos.forEach(a=>{students[a.id]=fromRow(a,cid)});tareas={};d.tareas.forEach(t=>{tareas[t.id]=t});alerts=d.alertas}
 const weakPin=p=>/^(\d)\1{3}$|^1234$|^4321$/.test(p);
 const TURNOS=['Mañana','Tarde','Vespertino','Jornada completa'];
-const curLabel=(cid=cId)=>{const c=cursos[cid];if(!c)return '4°';return `4° ${c.div} · ${c.turno==='Jornada completa'?'Jornada completa':'Turno '+c.turno.toLowerCase()}`};
+const curLabel=(cid=cId)=>{const c=cursos[cid];if(!c)return '';return `${c.grado||4}° ${c.div} · ${c.turno==='Jornada completa'?'Jornada completa':'Turno '+c.turno.toLowerCase()}`};
 const sc=(s,c)=>(s.m||{})[c]||0;
 const unlocked=(s,k)=>k.p.every(p=>sc(s,p)>=60);
-const avgS=(s,sub)=>{const l=SK.filter(k=>k.s===sub);return Math.round(l.reduce((a,k)=>a+sc(s,k.c),0)/l.length)};
+const avgS=(s,sub)=>{const l=SK.filter(k=>k.s===sub);if(!l.length)return 0;return Math.round(l.reduce((a,k)=>a+sc(s,k.c),0)/l.length)};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- Motor adaptativo ---------- */
@@ -369,7 +309,6 @@ function record(ok,code,hints,tipo){
 }
 
 /* ---------- Diagnóstico ---------- */
-const DIAG=['MAT-01','MAT-03','MAT-04','MAT-05','LEN-01','LEN-02','LEN-07','ING-02','ING-04','ING-06'];
 let dq=[],di=0,dres={};
 
 /* ---------- Interfaz ---------- */
@@ -379,7 +318,7 @@ function navHTML(){
  app.classList.remove('gate');
  if(role==='doc'){app.classList.add('doc');nav.innerHTML=`<div class="logo">Pizarra <b>Lumi</b></div>${[['curso','Mi curso','Curso'],['material','Material y tareas','Tareas'],['textos','Textos para leer','Textos'],['mapa','Mapa de calor','Mapa'],['alertas','Alertas','Alertas'],['fuentes','Fuentes','Fuentes']].map(([id,n,m])=>`<button data-go="${id}"><span class="lg">${n}</span><span class="sm">${m}</span></button>`).join('')}<div class="who">${esc(usuario)}<strong>${esc(curLabel())}</strong><button data-go="cursos">Mis cursos</button><br><button data-out>Cerrar sesión</button></div><button class="out" data-out>Salir</button>`;return}
  app.classList.remove('doc');const s=students[me];
- nav.innerHTML=`<div class="logo">Pizarra <b>Lumi</b></div>${[['inicio','Inicio','#ffc531'],['mat','Matemática',SUB.mat.h],['len','Lengua',SUB.len.h],['ing','Inglés',SUB.ing.h]].map(([id,n,c])=>`<button data-go="${id}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}<div class="who">Hola<strong>${esc(s.nombre)}</strong><button data-out>Cerrar sesión</button></div><button class="out" data-out>Salir</button>`;
+ nav.innerHTML=`<div class="logo">Pizarra <b>Lumi</b></div>${[['inicio','Inicio','#ffc531'],['mat','Matemática',SUB.mat.h],['len','Lengua',SUB.len.h],['ing','Inglés',SUB.ing.h]].filter(x=>x[0]==='inicio'||MATS.includes(x[0])).map(([id,n,c])=>`<button data-go="${id}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}<div class="who">Hola<strong>${esc(s.nombre)}</strong><button data-out>Cerrar sesión</button></div><button class="out" data-out>Salir</button>`;
 }
 function mark(){nav.querySelectorAll(':scope > [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===view))}
 async function loadGate(code){const n=normCode(code);if(!n)return null;const d=await api('curso_por_codigo',{p_codigo:n});gate=d?{code:n,...d}:{code:n,bad:true};return gate}
@@ -448,20 +387,22 @@ function pinScreen(id){
 }
 async function enterStudent(){
  const d=await api('alumno_estado',{p_token:tok});
- me=d.alumno.id;cursos={[d.curso.id]:d.curso};cId=d.curso.id;students={[me]:fromRow(d.alumno)};tareas={};d.tareas.forEach(t=>{tareas[t.id]=t});
+ await usarGrado(d.curso);me=d.alumno.id;cursos={[d.curso.id]:d.curso};cId=d.curso.id;students={[me]:fromRow(d.alumno)};tareas={};d.tareas.forEach(t=>{tareas[t.id]=t});
  setK('lumi-curso',d.curso.codigo);role='al';navHTML();chat.innerHTML='';say(`¡Hola, ${students[me].nombre}! Soy Lumi. Si te trabás, preguntame.`,'t');go('inicio');
 }
 function cursoSetup(cid,first){
  const c=(cid&&cursos[cid])||{};view='setup';nav.innerHTML='<div class="logo">Pizarra <b>Lumi</b></div>';app.classList.add('doc');app.classList.remove('gate');
- main.innerHTML=`<div class="login"><form class="panel" id="fCu"><h1 style="font-size:34px">${first?'Paso 2 de 2: tu curso':cid?'Datos del curso':'Nuevo curso'}</h1><p>${cid?'Podés corregir la división, el turno o la escuela.':'Al guardarlo, Pizarra Lumi le crea un código y un enlace para compartir con los alumnos.'}</p>
- <label>Grado<br><select disabled style="width:100%"><option>4° grado</option></select></label><br><br>
+ main.innerHTML=`<div class="login"><form class="panel" id="fCu"><h1 style="font-size:34px">${first?'Paso 2 de 2: tu curso':cid?'Datos del curso':'Nuevo curso'}</h1><p>${cid?'Podés corregir el grado, la división, el turno, la escuela o si se da Inglés.':'Al guardarlo, Pizarra Lumi le crea un código y un enlace para compartir con los alumnos.'}</p>
+ <label>Grado<br><select id="cGra" required style="width:100%">${GRADOS.map(g=>`<option value="${g}" ${(c.grado||4)===g?'selected':''}>${g}° grado</option>`).join('')}</select></label>${cid?'<p class="note" style="margin:6px 0 0">Si cambiás el grado, los alumnos pasan a ver los contenidos del grado nuevo. Lo que ya practicaron se conserva.</p>':''}<br>
+ <label class="chip" style="display:inline-flex"><input type="checkbox" id="cIng" ${(cid?c.ingles!==false:true)?'checked':''}> Incluir Inglés</label><p class="note" style="margin:6px 0 0">En las escuelas públicas de la Provincia, Inglés empieza en 4°. Si tu escuela lo da antes, activalo.</p><br>
  <label>División<br><select id="cDiv" required style="width:100%">${['A','B','C','D','E','F','G','H'].map(d=>`<option ${c.div===d?'selected':''}>${d}</option>`).join('')}</select></label><br><br>
  <label>Turno<br><select id="cTur" required style="width:100%">${TURNOS.map(t=>`<option ${c.turno===t?'selected':''}>${t}</option>`).join('')}</select></label><br><br>
  <label>Escuela (opcional)<br><input id="cEsc" maxlength="60" value="${esc(c.escuela||'')}" placeholder="ej. EP N° 12, La Matanza" style="width:100%"></label>
  <div class="row"><button class="btn" style="--c:#12a594">${first?'Crear curso e ir al panel':cid?'Guardar':'Crear curso'}</button>${first?'':'<button type="button" class="ghost" data-go="cursos">Cancelar</button>'}</div><div class="fb" id="cuE"></div></form></div>`;
+ let ingTocado=!!cid;$('#cIng').onchange=()=>{ingTocado=true};$('#cGra').onchange=()=>{if(!ingTocado)$('#cIng').checked=$('#cGra').value!=='3'};if(!cid)$('#cGra').onchange();
  const fu=$('#fCu');fu.onsubmit=e=>{e.preventDefault();busy(fu.querySelector('.btn'),async()=>{
-  const r=await api('curso_guardar',{p_token:tok,p_id:cid||null,p_division:$('#cDiv').value,p_turno:$('#cTur').value,p_escuela:$('#cEsc').value.trim()});
-  if(r.error){const E=$('#cuE');E.style.color='var(--coral)';E.textContent='Ya tenés un curso con esa división, turno y escuela.';return}
+  const r=await api('curso_guardar',{p_token:tok,p_id:cid||null,p_division:$('#cDiv').value,p_turno:$('#cTur').value,p_escuela:$('#cEsc').value.trim(),p_grado:+$('#cGra').value,p_ingles:$('#cIng').checked});
+  if(r.error){const E=$('#cuE');E.style.color='var(--coral)';E.textContent=r.error==='demasiados'?'Llegaste al máximo de 30 cursos.':'Ya tenés un curso con ese grado, división, turno y escuela.';return}
   cursos[r.id]=r;await loadCourse(r.id);navHTML();go('curso')})};
 }
 function misCursos(){
@@ -478,13 +419,14 @@ const pendT=s=>Object.values(tareas).filter(t=>t.curso===s.curso&&!(s.tareas||{}
 const tBanner=s=>pendT(s).map(t=>`<div class="task"><div><small>Tarea de tu docente</small><b>${esc(t.titulo)}</b><span>${t.items.length?t.items.length+' preguntas':'Lectura'}</span></div><button class="btn" style="--c:var(--coral)" data-tarea="${t.id}">Hacer la tarea</button></div>`).join('');
 function home(){
  const s=students[me];
- if(!s.diag){main.innerHTML=`<section class="hero">${LUMI}<div><span class="bubble">¡Hola, ${esc(s.nombre)}! Soy Lumi</span><h1>Empecemos conociéndonos</h1><p>Son 10 preguntas cortas de Matemática, Lengua e Inglés. No es una prueba con nota: sirve para que Lumi sepa por dónde arrancar.</p><div class="row"><button class="btn" style="--c:#1d2340" data-diag>Empezar el diagnóstico</button></div></div></section>${tBanner(s)}`;return}
+ if(!SK.length){main.innerHTML=`${tBanner(s)}<section class="hero">${LUMI}<div><span class="bubble">¡Hola, ${esc(s.nombre)}! Soy Lumi</span><h1>Estoy preparando tus ejercicios de ${GRADO}° grado</h1><p>Muy pronto vas a poder practicar acá. Mientras tanto, si tu docente te manda una tarea, aparece arriba.</p></div></section>`;return}
+ if(!s.diag){main.innerHTML=`<section class="hero">${LUMI}<div><span class="bubble">¡Hola, ${esc(s.nombre)}! Soy Lumi</span><h1>Empecemos conociéndonos</h1><p>Son ${DIAG.length} preguntas cortas de ${MATS.length>2?'Matemática, Lengua e Inglés':'Matemática y Lengua'}. No es una prueba con nota: sirve para que Lumi sepa por dónde arrancar.</p><div class="row"><button class="btn" style="--c:#1d2340" data-diag>Empezar el diagnóstico</button></div></div></section>${tBanner(s)}`;return}
  const tot=Math.round((avgS(s,'mat')+avgS(s,'len')+avgS(s,'ing'))/3);
  const next=nextSkill(s);
  const nf=(s.textos||[]).filter(t=>t.rev&&!t.visto);
  main.innerHTML=`${tBanner(s)}<section class="hero">${LUMI}<div><span class="bubble">¡Qué bueno verte, ${esc(s.nombre)}!</span><h1>Hoy te propongo: ${esc(next.n)}</h1><p>Lo elegí según cómo te fue en tus últimas prácticas.</p><div class="row"><button class="btn" style="--c:#1d2340" data-go="${next.s}">Practicar ${SUB[next.s].n}</button></div></div>${ring(tot)}</section>${nf.map(t=>`<div class="fbk">Tu docente revisó tu texto de ${t.sk}: ${t.rev.ok?'¡bien logrado!':'para volver a intentar.'}${t.rev.c?' "'+esc(t.rev.c)+'"':''}</div>`).join('')}
- <h2>Tu avance por materia</h2><div class="grid">${Object.keys(SUB).map(k=>{const a=avgS(s,k);return `<button class="sk" style="--c:${SUB[k].c}" data-go="${k}"><span class="t" style="font-size:20px">${SUB[k].n}</span><span class="pre">${SK.filter(x=>x.s===k&&sc(s,x.c)>=80).length} de ${SK.filter(x=>x.s===k).length} habilidades dominadas</span><span class="bar"><i style="width:${a}%"></i></span><span class="state" style="color:${SUB[k].c}">${a}% del año</span></button>`}).join('')}</div>
- <h2>Para repasar</h2><div class="grid">${Object.keys(SUB).map(k=>SK.filter(x=>x.s===k&&unlocked(s,x)&&sc(s,x.c)<80).sort((a,b)=>sc(s,a.c)-sc(s,b.c))[0]).filter(Boolean).map(k=>card(s,k)).join('')}</div>`;
+ <h2>Tu avance por materia</h2><div class="grid">${MATS.map(k=>{const a=avgS(s,k);return `<button class="sk" style="--c:${SUB[k].c}" data-go="${k}"><span class="t" style="font-size:20px">${SUB[k].n}</span><span class="pre">${SK.filter(x=>x.s===k&&sc(s,x.c)>=80).length} de ${SK.filter(x=>x.s===k).length} habilidades dominadas</span><span class="bar"><i style="width:${a}%"></i></span><span class="state" style="color:${SUB[k].c}">${a}% del año</span></button>`}).join('')}</div>
+ <h2>Para repasar</h2><div class="grid">${MATS.map(k=>SK.filter(x=>x.s===k&&unlocked(s,x)&&sc(s,x.c)<80).sort((a,b)=>sc(s,a.c)-sc(s,b.c))[0]).filter(Boolean).map(k=>card(s,k)).join('')}</div>`;
 }
 function seen(){const s=students[me];if(!s||!s.textos)return;let ch=0;s.textos.forEach(t=>{if(t.rev&&!t.visto){t.visto=1;ch=1}});if(ch)save(me)}
 let tq=null;
@@ -601,12 +543,7 @@ function answer(i,b){
  if(i===X.a){b.classList.add('ok');X._done=1;fb.style.color='var(--ok)';fb.textContent=hint?'¡Bien! Lo resolviste con ayuda. Sumaste avance.':'¡Muy bien! Sumaste avance en '+X.sk+'.';record(1,X.sk,hint,'mc');confetti()}
  else{b.classList.add('bad');fb.style.color='var(--coral)';fb.textContent='Casi. Probá de nuevo: Lumi te deja una pista.';if(!X._miss){X._miss=1;record(0,X.sk,hint,'mc')}giveHint()}
 }
-const nOr=t=>(t.match(/[.!?]+/g)||[]).length;
-const CHK={
- 'LEN-06':[['Empieza con mayúscula',t=>/^[A-ZÁÉÍÓÚÑ¿¡—]/.test(t)],['Termina con punto',t=>/[.!?]$/.test(t)],['Tiene al menos 4 oraciones',t=>nOr(t)>=4],['Usa conectores (un día, de repente, finalmente…)',t=>/un día|de repente|entonces|finalmente|al final|después|luego/i.test(t)],['Cuenta un problema y un final',t=>/perd|busc|encontr|volv|final/i.test(t)]],
- 'LEN-09x':[['Usa raya de diálogo (—)',t=>/[—–]|^-|\s-\s?[A-Za-zÁ]/.test(t)],['"Hola" con mayúscula',t=>/Hola/.test(t)],['"Martina" con mayúscula',t=>/Martina/.test(t)],['Separa con coma o punto',t=>/[,.]/.test(t)]],
- 'ING-05':[['Usa "has got"',t=>/has got|'s got/i.test(t)],['Nombra un color en inglés',t=>/black|white|brown|gr[ae]y|red|blue|green|yellow|orange|pink|purple/i.test(t)],['Escribe 2 oraciones',t=>nOr(t)>=2],['Empieza con mayúscula',t=>/^[A-Z]/.test(t)]]};
-const GEN_CHK=[['Empieza con mayúscula',t=>/^[A-ZÁÉÍÓÚÑ¿¡]/.test(t)],['Termina con punto',t=>/[.!?]$/.test(t)],['Escribe al menos 2 oraciones',t=>nOr(t)>=2]];
+const GEN_CHK=[["Empieza con mayúscula",t=>/^[A-ZÁÉÍÓÚÑ¿¡]/.test(t)],["Termina con punto",t=>/[.!?]$/.test(t)],["Escribe al menos 2 oraciones",t=>nOr(t)>=2]];
 const RISK=/me pega|me pegan|me lastim|tengo miedo|me toca|abus|no quiero vivir|me quiero morir|maltrat|me amenaz|me hacen da/i;
 function correct(sub){
  const v=$('#resp').value.trim(),fb=$('#fb');
@@ -626,34 +563,6 @@ function nextHint(){if(!X)return 'Elegí una materia y un ejercicio, y te ayudo 
 function giveHint(){if(!X)return;openT();say('Necesito una pista','u');say(nextHint(),'t')}
 
 /* ---------- Tutora (sin IA: pistas, explicaciones y ejemplos escritos por docentes) ---------- */
-const EXPL={
- 'MAT-01':['Los números grandes se leen separando de a 3 cifras desde la derecha. El primer grupo son los miles.','45.302 se lee "cuarenta y cinco mil trescientos dos": 45 mil y 302.'],
- 'MAT-02':['Cada cifra vale distinto según su lugar: unidad, decena, centena, unidad de mil y decena de mil.','En 52.817 el 5 vale 50.000 y el 2 vale 2.000.'],
- 'MAT-03':['Sumamos para juntar o agregar; restamos para quitar o buscar cuánto falta.','1.250 + 830: primero 1.000, después 250 + 830 = 1.080. Total: 2.080.'],
- 'MAT-04':['Multiplicar es sumar varias veces lo mismo. Podés separar el número en partes.','23 × 4 = 20 × 4 + 3 × 4 = 80 + 12 = 92.'],
- 'MAT-05':['Dividir es repartir en partes iguales. Buscá qué número por el divisor da el total.','72 ÷ 3: 60 ÷ 3 = 20 y 12 ÷ 3 = 4, entonces 24.'],
- 'MAT-06':['Los múltiplos de un número son los resultados de su tabla.','Múltiplos de 4: 4, 8, 12, 16, 20… El 18 no es múltiplo de 4 porque sobra 2.'],
- 'MAT-07':['Una fracción indica en cuántas partes iguales se divide algo.','Un cuarto de 20 es 20 ÷ 4 = 5.'],
- 'MAT-08':['La coma separa los pesos de los centavos. 100 centavos son 1 peso.','$ 2,50 + $ 1,75: 2 + 1 = 3 pesos y 50 + 75 = 125 centavos = 1,25. Total $ 4,25.'],
- 'MAT-09':['Las figuras se reconocen por sus lados y sus ángulos.','El cuadrado y el rectángulo tienen 4 ángulos rectos; solo el cuadrado tiene los 4 lados iguales.'],
- 'MAT-10':['1 hora = 60 minutos. 1 metro = 100 centímetros. 1 kilo = 1.000 gramos.','2 horas = 60 + 60 = 120 minutos.'],
- 'LEN-01':['Para encontrar un dato, buscá en el texto palabras de la pregunta.','Si preguntan "¿cuántos?", buscá un número.'],
- 'LEN-02':['Un cuento tiene inicio (quién y dónde), conflicto (el problema) y desenlace (cómo termina).','En Caperucita: el conflicto es el lobo; el desenlace, cuando la rescatan.'],
- 'LEN-03':['Los mitos y leyendas explican el origen de algo de la naturaleza o de una costumbre.','La leyenda del ceibo explica el origen de esa flor.'],
- 'LEN-04':['El tema central es de qué trata todo el texto, no un detalle.','Si todas las oraciones hablan de abejas y plantas, el tema es la relación entre ellas.'],
- 'LEN-05':['Inferir es descubrir algo que el texto no dice, uniendo pistas.','"Entró con el paraguas mojado": no dice que llueve, pero lo podemos inferir.'],
- 'LEN-06':['Antes de escribir, planificá: personaje, problema y final. Después revisá.','"Un día, Toby se perdió en la plaza. Buscó a su dueña por todos lados…"'],
- 'LEN-07':['Sustantivo: nombra. Adjetivo: dice cómo es. Verbo: dice qué hace.','"El perro (sustantivo) grande (adjetivo) corre (verbo)."'],
- 'LEN-08':['Algunas palabras se aprenden con familias: bici, bicicleta, biciclo.','"Vaca" va con v; "barco" con b. Si dudás, buscá en el diccionario.'],
- 'LEN-09':['El diálogo se escribe con raya (—) al empezar a hablar el personaje.','—Hola, abuela —dijo Martina.'],
- 'ING-01':['Para presentarte: "Hello! My name is…" o "I\'m…".','"Hi! I\'m Sofi. I\'m nine."'],
- 'ING-02':['Del 13 al 19 terminan en -teen; las decenas en -ty.','13 thirteen, 30 thirty. Red = rojo, blue = azul.'],
- 'ING-03':['Family: mother, father, sister, brother, grandmother.','"This is my brother. His name is Juan."'],
- 'ING-04':['Verb to be: I am, you are, he/she/it is, we/they are.','"She is my teacher." "They are happy."'],
- 'ING-05':['Have got sirve para decir lo que alguien tiene: I have got / she has got.','"My cat has got green eyes."'],
- 'ING-06':['Can = puede; can\'t = no puede.','"I can swim. I can\'t fly."'],
- 'ING-07':['Rutinas: get up, have breakfast, go to school. La hora: "at seven o\'clock".','"I go to school at eight o\'clock."'],
- 'ING-08':['Leé la pregunta primero y buscá la palabra clave en el texto.','"How old is Lucy?" → buscá un número cerca de "Lucy".']};
 function say(t,w){const d=document.createElement('div');d.className='m '+w;d.textContent=t;chat.append(d);chat.scrollTop=chat.scrollHeight;return d}
 const cur=()=>X?EXPL[X.sk]:null;
 const ACT={
@@ -685,11 +594,11 @@ $('#fab').onclick=openT;$('#close').onclick=()=>T.classList.remove('open');
 const heatC=v=>v>=80?'#7fd8a6':v>=60?'#c9ec8f':v>=40?'#ffe08a':v>0?'#ffb3a8':'var(--line)';
 function curso(){
  const l=CS();const C=cursos[cId];const al=alerts.filter(a=>students[a.aid]&&students[a.aid].curso===cId);const act=l.filter(([,s])=>s.ult&&Date.now()-s.ult<7*864e5).length;
- const risk=l.filter(([,s])=>s.diag&&Object.keys(SUB).some(k=>avgS(s,k)<40));
+ const risk=l.filter(([,s])=>s.diag&&MATS.some(k=>avgS(s,k)<40));
  const pend=l.reduce((a,[,s])=>a+(s.textos||[]).filter(t=>!t.rev).length,0);
  main.innerHTML=`<section class="hero" style="background:#9ee6d6">${LUMI}<div><span class="bubble">¡Buen día, profe!</span><h1>Así viene ${esc(curLabel())}</h1>${C.escuela?`<p style="margin:0">${esc(C.escuela)}</p>`:''}<p>${pend?`Tenés ${pend} texto${pend>1?'s':''} esperando tu lectura.`:'No hay textos pendientes. ¡Todo al día!'}</p><div class="row">${pend?'<button class="btn" style="--c:#1d2340" data-go="textos">Leer textos</button>':''}<button class="btn" style="--c:#12a594" data-go="cursos">Mis cursos (${myCursos().length})</button></div></div></section>
  <div class="kpis"><div class="kpi"><b>${l.length}</b><span>alumnos</span></div><div class="kpi"><b>${act}</b><span>practicaron esta semana</span></div><div class="kpi"><b style="color:var(--coral)">${risk.length}</b><span>necesitan apoyo</span></div><div class="kpi"><b>${al.length}</b><span>alertas para revisar</span></div></div>
- <h2>Alumnos</h2><div class="share"><div><small>Código del curso</small><b class="code">${fmtCode(C.codigo)}</b></div><div style="flex:1;min-width:220px"><small>Enlace para compartir con los alumnos (entra directo a este curso):</small><code>${esc(courseLink(cId))}</code></div><button class="btn" data-copysite>Copiar enlace</button><button class="ghost" data-newcode>Cambiar código</button><div class="cf" id="cf-code" hidden style="flex-basis:100%;color:#1d2340"></div></div><div class="list">${l.sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre)).map(([id,s])=>`<div class="st"><div class="n">${esc(s.nombre)}<small>${s.diag?'Última práctica: '+(s.ult?new Date(s.ult).toLocaleDateString('es-AR'):'—'):'Sin diagnóstico'}</small></div>${Object.keys(SUB).map(k=>{const a=avgS(s,k);return `<div style="--c:${SUB[k].c}"><small>${SUB[k].n.split(' ')[0]} ${a}%</small><div class="bar"><i style="width:${a}%"></i></div></div>`}).join('')}<div class="row" style="margin:0;justify-content:flex-end"><button class="ghost" data-al="${id}">Ver</button><button class="ghost" data-del="${id}" aria-label="Eliminar a ${esc(s.nombre)}">Eliminar</button></div><div class="acc">${s.tiene_clave?'Clave creada':'Todavía no creó su clave'}${s.tiene_clave?`<button class="link" data-rst="${id}">Resetear clave</button>`:''}</div><div class="cf" id="cf-${id}" hidden></div></div>`).join('')||'<div class="fbk">Todavía no hay alumnos. Escribí sus nombres acá abajo, separados por punto y coma.</div>'}</div>
+ <h2>Alumnos</h2><div class="share"><div><small>Código del curso</small><b class="code">${fmtCode(C.codigo)}</b></div><div style="flex:1;min-width:220px"><small>Enlace para compartir con los alumnos (entra directo a este curso):</small><code>${esc(courseLink(cId))}</code></div><button class="btn" data-copysite>Copiar enlace</button><button class="ghost" data-newcode>Cambiar código</button><div class="cf" id="cf-code" hidden style="flex-basis:100%;color:#1d2340"></div></div><div class="list">${l.sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre)).map(([id,s])=>`<div class="st"><div class="n">${esc(s.nombre)}<small>${s.diag?'Última práctica: '+(s.ult?new Date(s.ult).toLocaleDateString('es-AR'):'—'):'Sin diagnóstico'}</small></div>${MATS.map(k=>{const a=avgS(s,k);return `<div style="--c:${SUB[k].c}"><small>${SUB[k].n.split(' ')[0]} ${a}%</small><div class="bar"><i style="width:${a}%"></i></div></div>`}).join('')}<div class="row" style="margin:0;justify-content:flex-end"><button class="ghost" data-al="${id}">Ver</button><button class="ghost" data-del="${id}" aria-label="Eliminar a ${esc(s.nombre)}">Eliminar</button></div><div class="acc">${s.tiene_clave?'Clave creada':'Todavía no creó su clave'}${s.tiene_clave?`<button class="link" data-rst="${id}">Resetear clave</button>`:''}</div><div class="cf" id="cf-${id}" hidden></div></div>`).join('')||'<div class="fbk">Todavía no hay alumnos. Escribí sus nombres acá abajo, separados por punto y coma.</div>'}</div>
  <form class="row" id="add"><input id="nn" placeholder="Nombres separados por ; (ej. Juan; Pedro; Santiago)" maxlength="1000" required style="flex:1"><button class="btn">Agregar alumnos</button></form><div class="fb" id="addE"></div>
  <p class="note">Para cuidar la privacidad conviene usar solo nombre o un apodo, sin apellido. Cada alumno toca su nombre en la pantalla de ingreso y la primera vez crea su clave de 4 números. Si se la olvida, tocá "Resetear clave" y va a poder crear una nueva.</p>`;
  $('#add').onsubmit=e=>{e.preventDefault();const ns=$('#nn').value.split(/[;,\n]+/).map(x=>x.trim().replace(/\s+/g,' ').slice(0,40).split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ')).filter(Boolean);if(!ns.length)return;
@@ -705,7 +614,7 @@ const FUENTES=[
  ['Diseño Curricular para el Segundo Ciclo (Res. 3160/07)','DGCyE · versión anterior del segundo ciclo (4° a 6°).','http://servicios.abc.gov.ar/lainstitucion/organismos/consejogeneral/disenioscurriculares/documentosdescarga/diseniocurricularparaeducacionprimaria2ciclo.pdf'],
  ['Núcleos de Aprendizaje Prioritarios (NAP) · Segundo ciclo','Ministerio de Educación de la Nación · contenidos mínimos para todo el país.','https://siteal.iiep.unesco.org/sites/default/files/sit_accion_files/nap_educacion_primaria_segundo_ciclo.pdf'],
  ['Educación primaria en la Provincia de Buenos Aires 2007-2021','DGCyE · informe sobre el nivel y la revisión curricular 2016-2017.','https://abc.gob.ar/secretarias/sites/default/files/2023-03/EDUCACI%C3%93N%20PRIMARIA%20EN%20LA%20PROVINCIA%20DE%20BUENOS%20AIRES%202007-2021.pdf']];
-function fuentes(){main.innerHTML=`<h1>Fuentes</h1><p>Documentos oficiales usados para armar el mapa de habilidades y los contenidos de 4° grado. Se abren en una pestaña nueva.</p><div class="list">${FUENTES.map(([t,d,u])=>`<a class="src" href="${u}" target="_blank" rel="noopener"><b>${t}</b><span>${d}</span><small>${u.replace(/^https?:\/\//,'').split('/')[0]} · PDF</small></a>`).join('')}</div><p class="note">Inglés sigue los NAP de Lenguas Extranjeras y el enfoque del diseño provincial; los ejercicios son propios.</p>`}
+function fuentes(){main.innerHTML=`<h1>Fuentes</h1><p>Documentos oficiales usados para armar el mapa de habilidades y los contenidos de 3° a 6° grado. Se abren en una pestaña nueva.</p><div class="list">${FUENTES.map(([t,d,u])=>`<a class="src" href="${u}" target="_blank" rel="noopener"><b>${t}</b><span>${d}</span><small>${u.replace(/^https?:\/\//,'').split('/')[0]} · PDF</small></a>`).join('')}</div><p class="note">Inglés sigue los NAP de Lenguas Extranjeras y el enfoque del diseño provincial; los ejercicios son propios.</p>`}
 function textos(){
  const l=[];CS().forEach(([id,s])=>(s.textos||[]).forEach((t,i)=>{if(!t.rev)l.push({id,s,t,i})}));
  main.innerHTML=`<h1>Textos para leer</h1><p>Lo que escribieron tus alumnos. La app ya revisó lo básico (mayúsculas, puntos, consigna); tu mirada le da el cierre.</p>
@@ -714,7 +623,8 @@ function textos(){
 function mapa(){
  const l=CS().sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre));
  main.innerHTML=`<h1>Mapa de calor por habilidad</h1><p>Cada fila es un alumno y cada columna una habilidad. Así se ve qué temas conviene retomar con todo el grupo.</p>
- ${Object.keys(SUB).map(k=>{const sk=SK.filter(x=>x.s===k);const dl=l.filter(([,s])=>s.diag);const weak=sk.map(x=>({x,a:dl.length?Math.round(dl.reduce((t,[,s])=>t+sc(s,x.c),0)/dl.length):0})).filter(o=>o.a<50&&dl.length).sort((a,b)=>a.a-b.a).slice(0,2);
+ ${SK.length?'':`<div class="fbk">Los contenidos de ${GRADO}° grado están en preparación.</div>`}
+ ${MATS.map(k=>{const sk=SK.filter(x=>x.s===k);const dl=l.filter(([,s])=>s.diag);const weak=sk.map(x=>({x,a:dl.length?Math.round(dl.reduce((t,[,s])=>t+sc(s,x.c),0)/dl.length):0})).filter(o=>o.a<50&&dl.length).sort((a,b)=>a.a-b.a).slice(0,2);
   return `<h2 style="color:${SUB[k].h}">${SUB[k].n}</h2>${weak.length?`<p class="note">Para retomar en clase: ${weak.map(o=>esc(o.x.n)+' ('+o.a+'% promedio)').join(', ')}.</p>`:''}<div class="heat"><table><thead><tr><th></th>${sk.map(x=>`<th title="${esc(x.n)}">${x.c}</th>`).join('')}</tr></thead><tbody>${l.map(([id,s])=>`<tr><th><button data-al="${id}">${esc(s.nombre)}</button></th>${sk.map(x=>{const v=sc(s,x.c);return `<td style="background:${heatC(v)}" title="${esc(s.nombre)} · ${x.c}: ${v}%">${v||''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}).join('')}
  <div class="legend"><span><i class="dot" style="background:#7fd8a6"></i>Dominada (80+)</span><span><i class="dot" style="background:#c9ec8f"></i>Bien (60-79)</span><span><i class="dot" style="background:#ffe08a"></i>En proceso (40-59)</span><span><i class="dot" style="background:#ffb3a8"></i>Necesita apoyo</span></div>`;
 }
@@ -731,7 +641,7 @@ function alertas(){
 function alumno(id){
  const s=students[id];const h=(s.hist||[]).slice(-12).reverse();
  main.innerHTML=`<button class="ghost" data-go="curso">← Volver al curso</button><h1 style="margin-top:14px">${esc(s.nombre)}</h1>
- <div class="kpis">${Object.keys(SUB).map(k=>`<div class="kpi" style="--c:${SUB[k].c}"><b style="color:${SUB[k].c}">${avgS(s,k)}%</b><span>${SUB[k].n}</span></div>`).join('')}<div class="kpi"><b>${s.pistas||0}</b><span>pistas pedidas</span></div></div>
+ <div class="kpis">${MATS.map(k=>`<div class="kpi" style="--c:${SUB[k].c}"><b style="color:${SUB[k].c}">${avgS(s,k)}%</b><span>${SUB[k].n}</span></div>`).join('')}<div class="kpi"><b>${s.pistas||0}</b><span>pistas pedidas</span></div></div>
  <h2>Actividad reciente</h2><div class="panel">${h.map(e=>`<div class="row" style="margin:4px 0"><span class="dot" style="background:${e.ok?'var(--ok)':'var(--coral)'}"></span>${new Date(e.t).toLocaleDateString('es-AR')} · ${e.sk} ${esc(byC[e.sk]?.n||'')} · ${e.ok?'bien':'a revisar'}${e.h?' (con pistas)':''}</div>`).join('')||'Sin actividad.'}</div>
  <h2>Habilidades</h2><div class="grid">${SK.map(k=>card(s,k)).join('')}</div>`;
 }
@@ -739,9 +649,10 @@ function alumno(id){
 /* ---------- Navegación ---------- */
 function go(id){
  view=id;X=null;
+ if(role==='doc'&&cId&&!nav.querySelector('[data-go]'))navHTML();
  if(role==='doc'){({curso,mapa,alertas,textos,fuentes,material,cursos:misCursos}[id]||curso)()}
  else if(!me)return login();
- else if(SUB[id])subj(id);else{view='inicio';home();seen()}
+ else if(MATS.includes(id))subj(id);else{view='inicio';home();seen()}
  mark();window.scrollTo(0,0);
 }
 async function refresh(){
